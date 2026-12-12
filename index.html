@@ -194,6 +194,15 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 .g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
 .g button:focus-visible{outline:3px solid var(--gold2)}
 .log{font-size:22px;color:#e8dcc0;margin-top:10px}
+.phone{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:14px 0 16px;border-top:1px solid #3a2c20}
+.phone .qr{width:150px;height:150px;background:#fbf3df;border-radius:10px;padding:8px}
+.phone .qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.phone .nm{font:700 26px Cinzel,serif}
+.phone small{display:block;font:500 21px/1.3 "EB Garamond",serif;color:#e8dcc0;margin-top:4px}
+.phone small b{font:700 21px Cinzel,serif;color:#f3d58c;letter-spacing:.06em}
+#deskStatus{display:inline-block;margin-top:8px;font:600 20px "EB Garamond",serif;color:#e8dcc0}
+#deskStatus::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:#7a6a55;vertical-align:1px}
+#deskStatus.live::before{background:#4fd17a;box-shadow:0 0 8px #4fd17a}
 #hostBtn{all:unset;cursor:pointer;position:absolute;z-index:9;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;opacity:.18;
   background:radial-gradient(circle,#f3d58c,#8a5a12);transition:opacity .3s}
 #hostBtn:hover,#hostBtn:focus-visible{opacity:.9}
@@ -201,6 +210,9 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
   <aside id="host" aria-label="Headmaster's controls">
     <h2 class="lumos gold">Headmaster's Desk</h2>
     <p>Press H to open or close. Points save on this laptop.</p>
+    <div class="phone"><div class="qr" id="deskQR"></div><div><span class="nm">Run it from your phone</span>
+      <small>Scan with your phone camera, or open <span id="deskUrl">hogwarts.darrendub.com/desk.html</span> and enter <b id="deskCode"></b></small>
+      <span id="deskStatus">Phone not connected</span></div></div>
     <div id="hostPts"></div>
     <div class="hrow" style="grid-template-columns:1fr 150px 120px"><span class="nm">Add any amount<small>Trivia totals, bonuses</small></span>
       <select id="cHouse" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px"></select>
@@ -220,6 +232,8 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 
 <script src="matter.min.js"></script>
 <script src="trivia.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/qrcode.js"></script>
 <script>
 {
 const HOUSES=[
@@ -265,7 +279,8 @@ const PPG=5, GR=15, TOP_MAX=110;
 // ---------- state (saved on this laptop) ----------
 let S={scores:{gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0},houseOf:{},log:[]};
 try{ const s=JSON.parse(localStorage.getItem('housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
-const save=()=>{ try{ localStorage.setItem('housecup',JSON.stringify(S)); }catch(e){} };
+let onSave=()=>{};
+const save=()=>{ try{ localStorage.setItem('housecup',JSON.stringify(S)); }catch(e){} onSave(); };
 
 // ---------- fit 1920x1080 stage to screen ----------
 const stage=document.getElementById('stage');
@@ -356,15 +371,18 @@ document.getElementById('hostPts').addEventListener('click',e=>{ const b=e.targe
 document.getElementById('undo').addEventListener('click',undo);
 const sealBtn=document.getElementById('seal'), sealNote=document.getElementById('sealNote');
 function renderSeal(){ sealBtn.textContent=S.trivOpen?'Seal again':'Unseal'; sealNote.textContent=S.trivOpen?'Unsealed: Begin the trivia is available':'Sealed, so nobody sees them early'; }
+function setSeal(open){ delete sealBtn.dataset.sure; S.trivOpen=!!open; save(); renderSeal(); }
 sealBtn.addEventListener('click',()=>{ if(!S.trivOpen && !sealBtn.dataset.sure){ sealBtn.dataset.sure='1'; sealBtn.textContent='Tap again to unseal'; return; }
-  delete sealBtn.dataset.sure; S.trivOpen=!S.trivOpen; save(); renderSeal(); });
+  setSeal(!S.trivOpen); });
 renderSeal();
 document.getElementById('cHouse').innerHTML=HOUSES.map(h=>`<option value="${h.k}">${h.n}</option>`).join('');
 document.getElementById('cAdd').addEventListener('click',()=>{ const v=parseInt(document.getElementById('cAmt').value,10); if(!v) return; award(document.getElementById('cHouse').value,v); document.getElementById('cAmt').value=''; });
-document.getElementById('zero').addEventListener('click',()=>{ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); });
+function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); }
+document.getElementById('zero').addEventListener('click',resetAll);
 function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
 function renderGuests(){ document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g"><span>${esc(g)}</span>${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
-document.getElementById('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(!b) return; const g=b.dataset.g; S.houseOf[g]=S.houseOf[g]===b.dataset.h?undefined:b.dataset.h; save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); });
+function sortGuest(g,hk){ if(!GUESTS.includes(g)) return; S.houseOf[g]=S.houseOf[g]===hk?undefined:hk; save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); }
+document.getElementById('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) sortGuest(b.dataset.g,b.dataset.h); });
 const toggleHost=()=>host.classList.toggle('on');
 document.getElementById('hostBtn').addEventListener('click',toggleHost);
 
@@ -472,6 +490,50 @@ function restartTriv(){ ts=0; S.trivStep=0; save(); }
 addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,textarea')) return;
   if(e.key==='h'||e.key==='H') toggleHost(); else if(e.key==='Escape'){ if(reveal.classList.contains('on')){ nextReveal(); return; } host.classList.remove('on'); setView('cup'); }
   else if(triv.classList.contains('on')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ const b=document.getElementById(e.key==='ArrowRight'?'tNext':'tPrev'); if(b&&!b.disabled) b.click(); } });
+
+// ---------- phone desk: the phone connects straight to this laptop (PeerJS); the laptop keeps the scores ----------
+{
+  const ABC='abcdefghjkmnpqrstuvwxyz23456789';
+  let code=null; try{ code=localStorage.getItem('housecup-desk'); }catch(e){}
+  if(!code||!/^[a-z0-9]{6}$/.test(code)){ code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%ABC.length]).join(''); try{ localStorage.setItem('housecup-desk',code); }catch(e){} }
+  const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
+  const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
+  const deskUrl=new URL('desk.html'+(ps?'?peer='+encodeURIComponent(ps):'')+'#'+code,location.href).href;
+  document.getElementById('deskCode').textContent=code.toUpperCase();
+  document.getElementById('deskUrl').textContent=(location.host||'hogwarts.darrendub.com')+'/desk.html';
+  if(window.qrcode){ const q=qrcode(0,'M'); q.addData(deskUrl); q.make(); document.getElementById('deskQR').innerHTML=q.createImgTag(6,0,'Phone desk link'); }
+  const statusEl=document.getElementById('deskStatus'), conns=new Set(); let peer=null, retry=null;
+  const setStatus=()=>{ const n=[...conns].filter(c=>c.open).length; statusEl.classList.toggle('live',n>0);
+    statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
+  const snapshot=()=>({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,
+    log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`),
+    houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow})),guests:GUESTS});
+  const send=c=>{ try{ if(c.open) c.send(snapshot()); }catch(e){} };
+  onSave=()=>conns.forEach(send);
+  function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
+    if(m.t==='award'&&ok(m.k)&&Number.isFinite(+m.d)&&+m.d!==0) award(m.k,Math.round(+m.d));
+    else if(m.t==='undo') undo();
+    else if(m.t==='reset') resetAll();
+    else if(m.t==='seal') setSeal(!!m.open);
+    else if(m.t==='sort'&&ok(m.h)) sortGuest(String(m.g),m.h);
+    else if(m.t==='ping'){} }
+  function later(){ clearTimeout(retry); retry=setTimeout(start,5000); }
+  function start(){
+    if(!window.Peer) return setStatus();
+    try{ if(peer) peer.destroy(); }catch(e){}
+    peer=new Peer('hogwarts-hc-'+code,opts);
+    peer.on('open',setStatus);
+    peer.on('connection',c=>{ conns.add(c);
+      c.on('open',()=>{ send(c); setStatus(); });
+      c.on('data',m=>{ apply(m); send(c); });
+      c.on('close',()=>{ conns.delete(c); setStatus(); });
+      c.on('error',()=>{ conns.delete(c); setStatus(); }); });
+    peer.on('disconnected',()=>{ setStatus(); setTimeout(()=>{ if(peer&&!peer.destroyed&&peer.disconnected) try{ peer.reconnect(); }catch(e){ later(); } },2000); });
+    peer.on('error',e=>{ setStatus(); if(['unavailable-id','network','server-error','socket-error','socket-closed','browser-incompatible'].includes(e.type)) later(); });
+    setStatus();
+  }
+  start();
+}
 
 renderScores(); renderNames(); renderLog(); renderGuests();
 }

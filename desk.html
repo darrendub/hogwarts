@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Headmaster">
+<meta name="theme-color" content="#0c0906">
+<title>Headmaster's Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* Phone remote for the House Cup TV. It holds no scores of its own: every tap goes to the laptop, which saves and sends back the result. */
+@font-face{font-family:Lumos;src:url(fonts/lumos.woff2) format("woff2");font-display:block}
+:root{color-scheme:dark;--gold1:#fff1b8;--gold2:#e2a43a;--gold3:#8a5a12;--ink:#fbf3df}
+*{box-sizing:border-box}
+html{background:#0c0906}
+body{margin:0;color:var(--ink);font:500 20px/1.35 "EB Garamond",Georgia,serif;-webkit-tap-highlight-color:transparent;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px);
+  background:radial-gradient(120% 50% at 50% 0,#13234a 0,#0c0906 70%) fixed}
+main{max-width:520px;margin:0 auto}
+.gold{background:linear-gradient(180deg,var(--gold1) 0%,#f3cf74 35%,var(--gold2) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,.7))}
+.lumos{font-family:Lumos,serif;font-weight:400}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5;margin:0 -16px;padding:8px 16px 10px;
+  background:linear-gradient(#0c0906 75%,rgba(12,9,6,0))}
+h1{margin:0;font-size:25px;line-height:1.1;white-space:nowrap}
+h2{margin:26px 0 6px;font-size:26px}
+#status{font:600 15px "EB Garamond",serif;color:#e8dcc0;white-space:nowrap}
+#status::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#a2523f;vertical-align:1px}
+#status.live::before{background:#4fd17a;box-shadow:0 0 8px #4fd17a}
+.card{border-top:1px solid #3a2c20;padding:12px 0}
+.house .top{display:flex;justify-content:space-between;align-items:baseline}
+.house .nm{font:700 20px Cinzel,serif}
+.house .sc{font:700 26px Cinzel,serif;color:#f3d58c}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;touch-action:manipulation}
+.hb{min-height:52px;padding:12px 6px;border-radius:12px;font:700 20px Cinzel,serif;color:#2a1a0c;background:linear-gradient(#f3d58c,#c28d3e);box-shadow:0 3px 0 #6e4c1c}
+.hb.neg{background:linear-gradient(#7a3328,#4a1a12);color:#f8d9d2;box-shadow:0 3px 0 #240a05}
+.hb:active{transform:translateY(2px);box-shadow:none}
+.hb:focus-visible,.g button:focus-visible{outline:3px solid #fff}
+body.off .hb,body.off .g button{opacity:.35;pointer-events:none}
+.row{display:flex;gap:8px;align-items:center}
+.row .grow{flex:1}
+select,input{font:600 20px "EB Garamond",serif;padding:12px 10px;border-radius:10px;border:0;background:#fbf3df;color:#2a1a0c;min-height:52px;width:100%}
+small{display:block;color:#e8dcc0;font-size:17px}
+.log{color:#e8dcc0;font-size:17px;margin-top:6px;min-height:1.3em}
+.guests{display:grid;gap:8px;margin-top:6px}
+.g{display:grid;grid-template-columns:1fr repeat(4,48px);gap:6px;align-items:center;font-size:20px}
+.g button{height:44px;border-radius:10px;opacity:.3;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
+.legend{display:grid;grid-template-columns:1fr repeat(4,48px);gap:6px;font:700 11px Cinzel,serif;color:#e8dcc0;text-align:center;margin-top:4px}
+#join{margin-top:40px}
+#join p{color:#e8dcc0}
+#join input{text-transform:uppercase;letter-spacing:.2em;font:700 26px Cinzel,serif;text-align:center}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;
+  background:#2a1d12;box-shadow:0 6px 24px rgba(0,0,0,.6);font-size:18px;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+#msg.on{opacity:1;transform:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="off">
+<main>
+  <header><h1 class="lumos gold">Headmaster's Desk</h1><span id="status">Looking for the TV…</span></header>
+
+  <section id="join" hidden>
+    <p>Open the Headmaster's Desk on the laptop (press H) and scan its code with your phone camera, or type the six letters shown there.</p>
+    <form class="row" id="joinForm"><input id="joinCode" class="grow" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Desk code"><button class="hb" style="padding:12px 18px">Connect</button></form>
+  </section>
+
+  <section id="desk" hidden>
+    <div id="houses"></div>
+
+    <h2 class="lumos gold">Add any amount</h2>
+    <div class="card"><small>Trivia totals, bonuses. Use a minus sign to take points away.</small>
+      <div class="row" style="margin-top:8px"><select id="cHouse" class="grow" aria-label="House"></select>
+        <input id="cAmt" type="number" inputmode="numeric" placeholder="pts" aria-label="Points" style="width:96px">
+        <button class="hb" id="cAdd" style="padding:12px 14px">Add</button></div></div>
+    <div class="card"><div class="row"><div class="grow"><b>Undo last</b><div class="log" id="log"></div></div><button class="hb neg" id="undo" style="padding:12px 18px">Undo</button></div></div>
+
+    <h2 class="lumos gold">The Sorting</h2>
+    <small>Tap a colour to place each guest. The TV plays their reveal.</small>
+    <div class="legend" id="legend"></div>
+    <div class="guests" id="guests"></div>
+
+    <h2 class="lumos gold">Trivia &amp; the night</h2>
+    <div class="card"><div class="row"><div class="grow"><b>Trivia questions</b><small id="sealNote"></small></div><button class="hb" id="seal" style="padding:12px 14px">Unseal</button></div></div>
+    <div class="card"><div class="row"><div class="grow"><b>Start the night</b><small>Sets every house back to 0</small></div><button class="hb neg" id="reset" style="padding:12px 14px">Reset</button></div></div>
+  </section>
+</main>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script src="lib/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
+const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
+const clean=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+let code=clean(location.hash.slice(1));
+if(code.length===6){ try{ localStorage.setItem('housecup-desk-code',code); }catch(e){} history.replaceState(null,'',location.pathname+location.search); }
+else { try{ code=clean(localStorage.getItem('housecup-desk-code')); }catch(e){ code=''; } }
+
+let S=null, peer=null, conn=null, lastSeen=0, retry=null, built=false;
+const statusEl=$('status');
+function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text; document.body.classList.toggle('off',!live); }
+let msgT=null; function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('on'); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove('on'),2200); }
+
+function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e){} } toast('Not connected to the TV yet'); return false; }
+
+// ---------- connection to the laptop ----------
+function later(ms){ clearTimeout(retry); retry=setTimeout(connect,ms||3000); }
+function dial(){
+  if(conn){ try{ conn.close(); }catch(e){} conn=null; }
+  const c=peer.connect('hogwarts-hc-'+code,{reliable:true}); conn=c;
+  c.on('open',()=>{ if(conn!==c) return; lastSeen=Date.now(); setStatus(true,'TV connected'); });
+  c.on('data',m=>{ if(conn!==c||!m||m.t!=='state') return; lastSeen=Date.now(); S=m; render(); if(!statusEl.classList.contains('live')) setStatus(true,'TV connected'); });
+  c.on('close',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
+  c.on('error',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
+}
+function connect(){
+  clearTimeout(retry);
+  if(code.length!==6){ $('join').hidden=false; $('desk').hidden=true; setStatus(false,'Not connected'); return; }
+  $('join').hidden=true;
+  if(!window.Peer){ setStatus(false,'Can’t load the link'); return; }
+  if(peer&&!peer.destroyed&&peer.open){ dial(); return; }
+  if(peer&&!peer.destroyed&&peer.disconnected){ try{ peer.reconnect(); }catch(e){} later(4000); return; }
+  if(peer&&!peer.destroyed){ later(4000); return; } // still opening
+  peer=new Peer(opts);
+  peer.on('open',dial);
+  peer.on('disconnected',()=>{ if(!conn||!conn.open) later(2000); });
+  peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){ setStatus(false,'TV not found'); later(3000); }
+    else if(['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e.type)){ setStatus(false,'Reconnecting…'); try{ peer.destroy(); }catch(_){} peer=null; later(4000); }
+  });
+}
+// heartbeat: ask for the score every 4s; if the TV goes quiet, dial again
+setInterval(()=>{ if(conn&&conn.open){ try{ conn.send({t:'ping'}); }catch(e){} if(Date.now()-lastSeen>10000){ setStatus(false,'Reconnecting…'); try{ conn.close(); }catch(e){} conn=null; connect(); } } },4000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(conn&&conn.open)) connect(); });
+$('joinForm').addEventListener('submit',e=>{ e.preventDefault(); const v=clean($('joinCode').value); if(v.length!==6){ toast('The code has six letters'); return; }
+  code=v; try{ localStorage.setItem('housecup-desk-code',code); }catch(_){} connect(); });
+
+// ---------- controls ----------
+function build(){
+  built=true; $('desk').hidden=false;
+  $('houses').innerHTML=S.houses.map(h=>`<div class="card house"><div class="top"><span class="nm" style="color:${h.glow}">${esc(h.n)}</span><span class="sc" id="sc-${h.k}">0</span></div>
+    <div class="btns"><button class="hb neg" data-k="${h.k}" data-d="-10">−10</button><button class="hb" data-k="${h.k}" data-d="10">+10</button><button class="hb" data-k="${h.k}" data-d="20">+20</button><button class="hb" data-k="${h.k}" data-d="50">+50</button></div></div>`).join('');
+  $('cHouse').innerHTML=S.houses.map(h=>`<option value="${h.k}">${esc(h.n)}</option>`).join('');
+  $('legend').innerHTML='<span></span>'+S.houses.map(h=>`<span>${esc(h.n.slice(0,5))}</span>`).join('');
+}
+function render(){
+  if(!built) build();
+  S.houses.forEach(h=>{ $('sc-'+h.k).textContent=S.scores[h.k]||0; });
+  $('log').textContent=S.log.join('  ·  ')||'No points yet';
+  $('guests').innerHTML=S.guests.map(g=>`<div class="g"><span>${esc(g)}</span>${S.houses.map(h=>`<button aria-label="${esc(g)} to ${esc(h.n)}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join('');
+  const sb=$('seal'); if(!sb.dataset.sure) sb.textContent=S.trivOpen?'Seal again':'Unseal';
+  $('sealNote').textContent=S.trivOpen?'Unsealed: Begin the trivia is available on the TV':'Sealed, so nobody sees them early';
+}
+$('houses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) send({t:'award',k:b.dataset.k,d:+b.dataset.d}); });
+$('cAdd').addEventListener('click',()=>{ const v=parseInt($('cAmt').value,10); if(!v) return; if(send({t:'award',k:$('cHouse').value,d:v})){ $('cAmt').value=''; $('cAmt').blur(); } });
+$('undo').addEventListener('click',()=>send({t:'undo'}));
+$('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) send({t:'sort',g:b.dataset.g,h:b.dataset.h}); });
+function confirmTap(btn,label,go){ if(!btn.dataset.sure){ btn.dataset.sure='1'; const old=btn.textContent; btn.textContent=label;
+    btn._t=setTimeout(()=>{ delete btn.dataset.sure; btn.textContent=old; if(S) render(); },4000); return; }
+  clearTimeout(btn._t); delete btn.dataset.sure; go(); }
+$('seal').addEventListener('click',e=>{ if(!S) return; if(S.trivOpen){ send({t:'seal',open:false}); return; } confirmTap(e.currentTarget,'Tap again',()=>send({t:'seal',open:true})); });
+$('reset').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again',()=>send({t:'reset'})));
+
+connect();
+}
+</script>
+</body>
+</html>
