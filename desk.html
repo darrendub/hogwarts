@@ -49,9 +49,6 @@ small{display:block;color:#e8dcc0;font-size:17px}
 .g button{height:44px;border-radius:10px;opacity:.3;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
 .g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
 .legend{display:grid;grid-template-columns:1fr repeat(4,48px);gap:6px;font:700 11px Cinzel,serif;color:#e8dcc0;text-align:center;margin-top:4px}
-#join{margin-top:40px}
-#join p{color:#e8dcc0}
-#join input{text-transform:uppercase;letter-spacing:.2em;font:700 26px Cinzel,serif;text-align:center}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;
   background:#2a1d12;box-shadow:0 6px 24px rgba(0,0,0,.6);font-size:18px;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
 #msg.on{opacity:1;transform:none}
@@ -62,10 +59,7 @@ small{display:block;color:#e8dcc0;font-size:17px}
 <main>
   <header><h1 class="lumos gold">Headmaster's Desk</h1><span id="status">Looking for the TV…</span></header>
 
-  <section id="join" hidden>
-    <p>Open the Headmaster's Desk on the laptop (press H) and scan its code with your phone camera, or type the six letters shown there.</p>
-    <form class="row" id="joinForm"><input id="joinCode" class="grow" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Desk code"><button class="hb" style="padding:12px 18px">Connect</button></form>
-  </section>
+  <p id="hint" hidden style="color:#e8dcc0;margin-top:40px">Open the House Cup on the laptop. This page connects to it by itself.</p>
 
   <section id="desk" hidden>
     <div id="houses"></div>
@@ -96,10 +90,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
 const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
-const clean=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-let code=clean(location.hash.slice(1));
-if(code.length===6){ try{ localStorage.setItem('housecup-desk-code',code); }catch(e){} history.replaceState(null,'',location.pathname+location.search); }
-else { try{ code=clean(localStorage.getItem('housecup-desk-code')); }catch(e){ code=''; } }
+const PEER_ID='hogwarts-darrendub-housecup'; // the laptop's House Cup page listens on this name
 
 let S=null, peer=null, conn=null, lastSeen=0, retry=null, built=false;
 const statusEl=$('status');
@@ -112,7 +103,7 @@ function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e)
 function later(ms){ clearTimeout(retry); retry=setTimeout(connect,ms||3000); }
 function dial(){
   if(conn){ try{ conn.close(); }catch(e){} conn=null; }
-  const c=peer.connect('hogwarts-hc-'+code,{reliable:true}); conn=c;
+  const c=peer.connect(PEER_ID,{reliable:true}); conn=c;
   c.on('open',()=>{ if(conn!==c) return; lastSeen=Date.now(); setStatus(true,'TV connected'); });
   c.on('data',m=>{ if(conn!==c||!m||m.t!=='state') return; lastSeen=Date.now(); S=m; render(); if(!statusEl.classList.contains('live')) setStatus(true,'TV connected'); });
   c.on('close',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
@@ -120,8 +111,6 @@ function dial(){
 }
 function connect(){
   clearTimeout(retry);
-  if(code.length!==6){ $('join').hidden=false; $('desk').hidden=true; setStatus(false,'Not connected'); return; }
-  $('join').hidden=true;
   if(!window.Peer){ setStatus(false,'Can’t load the link'); return; }
   if(peer&&!peer.destroyed&&peer.open){ dial(); return; }
   if(peer&&!peer.destroyed&&peer.disconnected){ try{ peer.reconnect(); }catch(e){} later(4000); return; }
@@ -130,19 +119,17 @@ function connect(){
   peer.on('open',dial);
   peer.on('disconnected',()=>{ if(!conn||!conn.open) later(2000); });
   peer.on('error',e=>{
-    if(e.type==='peer-unavailable'){ setStatus(false,'TV not found'); later(3000); }
+    if(e.type==='peer-unavailable'){ setStatus(false,'TV not found'); if(!built) $('hint').hidden=false; later(3000); }
     else if(['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e.type)){ setStatus(false,'Reconnecting…'); try{ peer.destroy(); }catch(_){} peer=null; later(4000); }
   });
 }
 // heartbeat: ask for the score every 4s; if the TV goes quiet, dial again
 setInterval(()=>{ if(conn&&conn.open){ try{ conn.send({t:'ping'}); }catch(e){} if(Date.now()-lastSeen>10000){ setStatus(false,'Reconnecting…'); try{ conn.close(); }catch(e){} conn=null; connect(); } } },4000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(conn&&conn.open)) connect(); });
-$('joinForm').addEventListener('submit',e=>{ e.preventDefault(); const v=clean($('joinCode').value); if(v.length!==6){ toast('The code has six letters'); return; }
-  code=v; try{ localStorage.setItem('housecup-desk-code',code); }catch(_){} connect(); });
 
 // ---------- controls ----------
 function build(){
-  built=true; $('desk').hidden=false;
+  built=true; $('desk').hidden=false; $('hint').hidden=true;
   $('houses').innerHTML=S.houses.map(h=>`<div class="card house"><div class="top"><span class="nm" style="color:${h.glow}">${esc(h.n)}</span><span class="sc" id="sc-${h.k}">0</span></div>
     <div class="btns"><button class="hb neg" data-k="${h.k}" data-d="-10">−10</button><button class="hb" data-k="${h.k}" data-d="10">+10</button><button class="hb" data-k="${h.k}" data-d="20">+20</button><button class="hb" data-k="${h.k}" data-d="50">+50</button></div></div>`).join('');
   $('cHouse').innerHTML=S.houses.map(h=>`<option value="${h.k}">${esc(h.n)}</option>`).join('');

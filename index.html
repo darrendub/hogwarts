@@ -194,12 +194,10 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 .g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
 .g button:focus-visible{outline:3px solid var(--gold2)}
 .log{font-size:22px;color:#e8dcc0;margin-top:10px}
-.phone{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:14px 0 16px;border-top:1px solid #3a2c20}
-.phone .qr{width:150px;height:150px;background:#fbf3df;border-radius:10px;padding:8px}
-.phone .qr img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.phone{padding:14px 0 16px;border-top:1px solid #3a2c20}
 .phone .nm{font:700 26px Cinzel,serif}
 .phone small{display:block;font:500 21px/1.3 "EB Garamond",serif;color:#e8dcc0;margin-top:4px}
-.phone small b{font:700 21px Cinzel,serif;color:#f3d58c;letter-spacing:.06em}
+.phone small b{font-weight:600;color:#f3d58c}
 #deskStatus{display:inline-block;margin-top:8px;font:600 20px "EB Garamond",serif;color:#e8dcc0}
 #deskStatus::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:#7a6a55;vertical-align:1px}
 #deskStatus.live::before{background:#4fd17a;box-shadow:0 0 8px #4fd17a}
@@ -210,8 +208,8 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
   <aside id="host" aria-label="Headmaster's controls">
     <h2 class="lumos gold">Headmaster's Desk</h2>
     <p>Press H to open or close. Points save on this laptop.</p>
-    <div class="phone"><div class="qr" id="deskQR"></div><div><span class="nm">Run it from your phone</span>
-      <small>Scan with your phone camera, or open <span id="deskUrl">hogwarts.darrendub.com/desk.html</span> and enter <b id="deskCode"></b></small>
+    <div class="phone"><div><span class="nm">Run it from your phone</span>
+      <small>On your phone, open <b id="deskUrl">hogwarts.darrendub.com/desk.html</b></small>
       <span id="deskStatus">Phone not connected</span></div></div>
     <div id="hostPts"></div>
     <div class="hrow" style="grid-template-columns:1fr 150px 120px"><span class="nm">Add any amount<small>Trivia totals, bonuses</small></span>
@@ -233,7 +231,6 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 <script src="matter.min.js"></script>
 <script src="trivia.js"></script>
 <script src="lib/peerjs.min.js"></script>
-<script src="lib/qrcode.js"></script>
 <script>
 {
 const HOUSES=[
@@ -493,15 +490,10 @@ addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,tex
 
 // ---------- phone desk: the phone connects straight to this laptop (PeerJS); the laptop keeps the scores ----------
 {
-  const ABC='abcdefghjkmnpqrstuvwxyz23456789';
-  let code=null; try{ code=localStorage.getItem('housecup-desk'); }catch(e){}
-  if(!code||!/^[a-z0-9]{6}$/.test(code)){ code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%ABC.length]).join(''); try{ localStorage.setItem('housecup-desk',code); }catch(e){} }
+  const PEER_ID='hogwarts-darrendub-housecup'; // desk.html dials this same name
   const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
   const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
-  const deskUrl=new URL('desk.html'+(ps?'?peer='+encodeURIComponent(ps):'')+'#'+code,location.href).href;
-  document.getElementById('deskCode').textContent=code.toUpperCase();
-  document.getElementById('deskUrl').textContent=(location.host||'hogwarts.darrendub.com')+'/desk.html';
-  if(window.qrcode){ const q=qrcode(0,'M'); q.addData(deskUrl); q.make(); document.getElementById('deskQR').innerHTML=q.createImgTag(6,0,'Phone desk link'); }
+  if(location.host) document.getElementById('deskUrl').textContent=location.host+location.pathname.replace(/[^/]*$/,'')+'desk.html';
   const statusEl=document.getElementById('deskStatus'), conns=new Set(); let peer=null, retry=null;
   const setStatus=()=>{ const n=[...conns].filter(c=>c.open).length; statusEl.classList.toggle('live',n>0);
     statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
@@ -521,7 +513,7 @@ addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,tex
   function start(){
     if(!window.Peer) return setStatus();
     try{ if(peer) peer.destroy(); }catch(e){}
-    peer=new Peer('hogwarts-hc-'+code,opts);
+    peer=new Peer(PEER_ID,opts);
     peer.on('open',setStatus);
     peer.on('connection',c=>{ conns.add(c);
       c.on('open',()=>{ send(c); setStatus(); });
