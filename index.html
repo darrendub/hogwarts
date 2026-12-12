@@ -117,8 +117,12 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .parch .lede{text-align:center;font-style:italic;margin:0 0 26px;font-size:34px;color:#4a2e16}
 .parch ol{margin:0;padding-left:1.3em;font-size:38px;line-height:1.35}
 .parch li{margin:0 0 14px}.parch li::marker{color:#7a1a1a;font-family:Cinzel,serif;font-weight:700}
-.parch .pts{display:flex;justify-content:center;gap:24px;margin-top:22px;flex-wrap:wrap}
-.parch .pts span{font:700 32px Cinzel,serif;padding:8px 20px;border-radius:30px;background:#5b1414;color:#fbeedd}
+.parch .pts{display:flex;justify-content:center;gap:18px 48px;margin-top:24px;padding-top:24px;flex-wrap:wrap;border-top:2px solid rgba(122,26,26,.22)}
+.parch .pt{display:flex;align-items:center;gap:14px}
+.parch .seal{display:grid;place-items:center;width:74px;height:74px;border-radius:48% 52% 50% 46% / 52% 47% 53% 48%;font:700 30px/1 Cinzel,serif;color:#f6dcc8;
+  background:radial-gradient(circle at 38% 32%,#a3302a 0%,#7a1a1a 45%,#4e0c0c 100%);
+  box-shadow:0 3px 6px rgba(60,10,5,.45),inset 0 0 0 5px rgba(60,8,8,.35),inset 0 0 0 7px rgba(200,90,80,.25),inset 2px 3px 4px rgba(255,170,150,.25);text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+.parch .pt i{font:italic 500 32px "EB Garamond",serif;color:#4a2e16}
 .close{all:unset;cursor:pointer;position:absolute;top:18px;right:26px;font:700 30px Cinzel,serif;color:#5b1414;padding:6px 12px;border-radius:8px}
 .close:focus-visible{outline:3px solid #5b1414}
 #yule{position:absolute;inset:0;z-index:4;background:#000;display:none}
@@ -271,7 +275,7 @@ const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott
 const GAMES={
   sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three hoops, one Quaffle, one golden Snitch',rules:['Everyone gets one throw of the Quaffle.','Land it in any hoop to score a goal.','Each house ends with one throw of the golden Snitch.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 50']},
-  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and write your answers on your sheet',rules:['Multiple choice: circle A, B, C or D.','Hogwarts Hard questions have no choices. Write your answer.','The last question is a wager: bet 0 to 100 points before you see it.','At the end, swap sheets with another house and mark them together.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
+  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and write your answers on your sheet',rules:['Multiple choice: circle A, B, C or D.','Hogwarts Hard questions have no choices. Write your answer.','The last question is a wager: bet 0 to 50 points before you see it.','At the end, swap sheets with another house and mark them together.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
   goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 45 seconds each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
 const MENU=[['sorting','The Sorting'],['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
 const YT='rhfQKp0USYY';
@@ -396,7 +400,7 @@ function setView(v,game){
   (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
   rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
   if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
-    ${g.pts.length?`<div class="pts">${g.pts.map(p=>`<span>${p}</span>`).join('')}</div>`:''}
+    ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt"><b class="seal">${n}</b><i>${l}</i></div>`; }).join('')}</div>`:''}
     ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<p class="lede" style="margin:26px 0 0">The questions are sealed until the party. The Headmaster can unseal them from the Headmaster's Desk.</p>`):''}`;
     const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
     }
