@@ -122,9 +122,13 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .close{all:unset;cursor:pointer;position:absolute;top:18px;right:26px;font:700 30px Cinzel,serif;color:#5b1414;padding:6px 12px;border-radius:8px}
 .close:focus-visible{outline:3px solid #5b1414}
 #yule{position:absolute;inset:0;z-index:4;background:#000;display:none}
-#yuleBack{all:unset;cursor:pointer;position:absolute;z-index:7;top:28px;left:32px;display:none;padding:14px 26px;border-radius:40px;font-size:34px;color:#fff;
-  background:rgba(10,7,4,.55);box-shadow:0 0 0 2px rgba(226,164,58,.6);opacity:.35;transition:opacity .3s}
-#yuleBack.on{display:block}#yuleBack:hover,#yuleBack:focus-visible{opacity:1}
+#yuleBack{all:unset;cursor:pointer;position:absolute;z-index:7;top:26px;left:80px;display:none;font-family:Lumos,Cinzel,serif;text-transform:uppercase;letter-spacing:.02em;
+  font-size:32px;line-height:1;color:#f6eedb;padding:27px 45px 18px 40px;border-radius:60px;
+  background:rgba(30,22,14,.42);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:inset 0 0 0 1.5px rgba(255,236,190,.22),0 10px 30px rgba(0,0,0,.35);transition:opacity .45s,transform .2s,background .2s,color .2s,box-shadow .2s}
+#yuleBack .chevl{display:inline-block;width:14px;height:14px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-4px) rotate(45deg);margin-right:16px}
+#yuleBack.on{display:block}
+#yuleBack:hover,#yuleBack.focus,#yuleBack:focus-visible{outline:none;transform:scale(1.1) translateY(-2px);background:#fff3d0;color:#2a1a0c;box-shadow:0 14px 28px rgba(0,0,0,.5)}
 #yule.on{display:block;animation:fade .6s}
 #yule iframe{width:100%;height:100%;border:0}
 #yule .fb{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px}
@@ -183,7 +187,7 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 <div id="reveal" role="dialog" aria-live="polite" aria-label="Sorting"></div>
   <div id="triv" role="dialog" aria-modal="true" aria-label="Wizarding Trivia"><div class="tq" id="tq"></div></div>
   <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="parch" id="parch"></div></div>
-  <button id="yuleBack" class="lumos">‹ House Cup</button>
+  <button id="yuleBack" class="lumos"><span class="chevl"></span>House Cup</button>
   <div id="yule"><div class="fb">The Yule log plays here on the TV site.<br><a href="https://www.youtube.com/watch?v=rhfQKp0USYY" target="_blank" rel="noopener">Open it on YouTube</a></div></div>
 
 <style>
@@ -489,7 +493,7 @@ let idleT=null; const IDLE_MS=4000;
 function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(()=>{ if(!menu.classList.contains('open')&&!host.classList.contains('on')){ document.body.classList.add('idle'); clearFocus(); } },IDLE_MS); }
 addEventListener('mousemove',wake); addEventListener('mousedown',wake);
 const tabs=()=>[...nav.querySelectorAll('button')], items=()=>[...menu.querySelectorAll('button')];
-function clearFocus(){ document.querySelectorAll('nav button.focus,.menu button.focus').forEach(b=>b.classList.remove('focus')); }
+function clearFocus(){ document.querySelectorAll('nav button.focus,.menu button.focus,#yuleBack.focus').forEach(b=>b.classList.remove('focus')); }
 function focusEl(b){ clearFocus(); if(b) b.classList.add('focus'); }
 const cur=()=>document.querySelector('nav button.focus,.menu button.focus');
 addEventListener('keydown',e=>{
@@ -497,6 +501,7 @@ addEventListener('keydown',e=>{
   if(triv.classList.contains('on')||reveal.classList.contains('on')||host.classList.contains('on')) return;
   const k=e.key, wasIdle=document.body.classList.contains('idle'); if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(k)) return;
   e.preventDefault(); wake();
+  if(yule.classList.contains('on')){ if(k==='Enter'||k===' '){ if(yuleBack.classList.contains('focus')){ yuleBack.classList.remove('focus'); yuleBack.click(); } } else yuleBack.classList.add('focus'); return; }
   let f=cur();
   if(!f||wasIdle){ focusEl(nav.querySelector('[aria-current=true]')||tabs()[0]); return; }
   if(menu.contains(f)){ const L=items(), i=L.indexOf(f);
