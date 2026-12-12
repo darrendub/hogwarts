@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hogwarts Christmas House Cup</title>
+<meta name="claude:search" content="A TV scoreboard for a family Hogwarts Christmas party. Four realistic glass hourglasses fill with house gems as points are awarded, with house banners, game rules cards and a Yule log tab. Styled like a candlelit castle great hall with gold lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic, candlelit, celebratory. IDEA: the Great Hall points hourglasses on Christmas night.
+   PICTURE: four rendered glass hourglasses on a stone shelf under a carved arch.
+   COLOUR and TYPE: moonlit midnight blue over warm stone, beveled poster gold; Lumos display, EB Garamond text, Cinzel numerals.
+   LAYOUT: fixed 1920x1080 stage scaled to the screen; banners at the sides, nav along the bottom. */
+@font-face{font-family:Lumos;src:url(fonts/lumos.woff2) format("woff2");font-display:block}
+:root{color-scheme:dark;--gold1:#fff1b8;--gold2:#e2a43a;--gold3:#8a5a12;--ink:#fbf3df;--night:#0b1a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050403;color:var(--ink);overflow:hidden;font:500 36px/1.35 "EB Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gold{background:linear-gradient(180deg,var(--gold1) 0%,#f3cf74 35%,var(--gold2) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
+.lumos{font-family:Lumos,Cinzel,serif;text-transform:uppercase;letter-spacing:.02em;font-weight:400}
+</style>
+</head>
+<body>
+
+<style>
+#fit{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:#140d08}
+.wall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wash{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(11,26,58,.72) 0%,rgba(11,26,58,0) 42%,rgba(0,0,0,0) 70%,rgba(0,0,0,.5) 100%),
+  radial-gradient(ellipse 30% 40% at 0% 0%,rgba(255,190,90,.18),transparent 70%),
+  radial-gradient(ellipse 30% 40% at 100% 0%,rgba(255,190,90,.18),transparent 70%)}
+#fallback{position:absolute;inset:0}
+.title{position:absolute;left:0;right:0;top:118px;text-align:center;line-height:1}
+.title .t1{font-size:84px}
+.title .t2{font-size:26px;margin:2px 0 6px 210px;display:block}
+.title .t3{font-size:44px}
+</style>
+<div id="fit"><div id="stage">
+  <svg id="fallback" viewBox="0 0 1920 1080" aria-hidden="true">
+    <defs>
+      <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3626"/><stop offset="1" stop-color="#22170f"/></linearGradient>
+      <linearGradient id="ni" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d08"/><stop offset="1" stop-color="#2b1d12"/></linearGradient>
+      <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7058"/><stop offset="1" stop-color="#3a2a1e"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#st)"/>
+    <path d="M360 1080 V470 C360 250 700 90 960 60 C1220 90 1560 250 1560 470 V1080Z" fill="#6b5442"/>
+    <path d="M410 1080 V480 C410 280 720 130 960 105 C1200 130 1510 280 1510 480 V1080Z" fill="url(#ni)"/>
+    <rect x="380" y="806" width="1160" height="40" fill="url(#sh)"/><rect x="400" y="846" width="1120" height="90" fill="#2a1d14"/>
+  </svg>
+  <img class="wall" id="wall" alt="" src="img/stone_wall.jpg" onerror="this.remove()">
+  <div class="wash"></div>
+  <div class="title" id="title">
+    <div class="lumos gold t1">Harry Potter</div>
+    <span class="lumos gold t2">and the</span>
+    <div class="lumos gold t3">Hogwarts Christmas</div>
+  </div>
+
+<style>
+.hg{position:absolute;bottom:274px;width:226px;height:500px}
+.hg img,.hg canvas{position:absolute;inset:0;width:100%;height:100%}
+.plaque{position:absolute;top:824px;width:200px;margin-left:-100px;text-align:center;padding:6px 0 8px;border-radius:6px;
+  background:linear-gradient(180deg,#fff1b8,#f0c868 40%,#c4904a 70%,#8a5a12);box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.25)}
+.plaque b{display:block;font:700 60px/1 Cinzel,serif;color:#2e1d08;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.plaque.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.12)}100%{transform:scale(1)}}
+.banner{position:absolute;width:245px;height:400px;text-align:center}
+.banner>svg{position:absolute;left:-12px;top:0;width:269px;height:400px;overflow:visible;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+.banner .txt{position:absolute;left:14px;right:14px;top:166px}
+.banner h3{margin:0;font-size:28px;line-height:1;white-space:nowrap}
+.banner ul{list-style:none;margin:12px 0 0;padding:0;font-size:31px;line-height:1.22;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.banner.light ul{color:#1d160b;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+.banner.light h3{color:#1d160b;filter:none;background:none}
+</style>
+  <div id="houses"></div>
+
+<style>
+nav{position:absolute;z-index:5;left:0;right:0;bottom:46px;display:flex;justify-content:space-around;padding:0 200px;transition:opacity .4s}
+nav button{all:unset;cursor:pointer;position:relative;font-size:48px;color:#fff;padding:6px 18px;border-radius:8px}
+nav button:focus-visible{outline:3px solid var(--gold2)}
+nav button[aria-current=true]::before{content:"";position:absolute;left:50%;top:-18px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#f2a71b;box-shadow:0 0 12px #f2a71b}
+nav .chev{display:inline-block;width:22px;height:22px;border-right:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(45deg) translateY(-8px);margin-left:14px;transition:transform .2s}
+nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
+.menu{position:absolute;z-index:6;bottom:130px;left:50%;transform:translateX(-50%);min-width:420px;padding:14px;border-radius:14px;display:none;
+  background:linear-gradient(180deg,rgba(20,14,9,.96),rgba(8,6,4,.96));box-shadow:0 0 0 2px #8a6a3a,0 20px 50px rgba(0,0,0,.7)}
+.menu.open{display:block}
+.menu button{all:unset;display:block;cursor:pointer;font-size:38px;color:#fff;text-align:center;padding:12px 24px;border-radius:10px}
+.menu button:hover,.menu button:focus-visible{background:rgba(226,164,58,.2)}
+</style>
+  <nav id="nav">
+    <button data-view="cup" aria-current="true" class="lumos">House Cup</button>
+    <button id="gamesBtn" aria-expanded="false" class="lumos">Games<span class="chev"></span></button>
+    <button data-view="yule" class="lumos">Yule Log</button>
+  </nav>
+  <div class="menu" id="menu" role="menu"></div>
+
+<style>
+.overlay{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,3,2,.62);backdrop-filter:blur(2px)}
+.overlay.on{display:grid;animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+.parch{position:relative;width:1180px;max-height:820px;margin-bottom:110px;padding:56px 84px 60px;color:#2a1a0c;border-radius:6px;
+  background:radial-gradient(ellipse at 50% 40%,#f8edd2 0%,#ecd9ac 60%,#cfae74 100%);
+  box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(120,70,20,.45)}
+.parch h2{margin:0 0 6px;font-size:76px;line-height:1;text-align:center;color:#5b1414}
+.parch .lede{text-align:center;font-style:italic;margin:0 0 26px;font-size:34px;color:#4a2e16}
+.parch ol{margin:0;padding-left:1.3em;font-size:38px;line-height:1.35}
+.parch li{margin:0 0 14px}.parch li::marker{color:#7a1a1a;font-family:Cinzel,serif;font-weight:700}
+.parch .pts{display:flex;justify-content:center;gap:24px;margin-top:22px;flex-wrap:wrap}
+.parch .pts span{font:700 32px Cinzel,serif;padding:8px 20px;border-radius:30px;background:#5b1414;color:#fbeedd}
+.close{all:unset;cursor:pointer;position:absolute;top:18px;right:26px;font:700 30px Cinzel,serif;color:#5b1414;padding:6px 12px;border-radius:8px}
+.close:focus-visible{outline:3px solid #5b1414}
+#yule{position:absolute;inset:0;z-index:4;background:#000;display:none}
+#yuleBack{all:unset;cursor:pointer;position:absolute;z-index:7;top:28px;left:32px;display:none;padding:14px 26px;border-radius:40px;font-size:34px;color:#fff;
+  background:rgba(10,7,4,.55);box-shadow:0 0 0 2px rgba(226,164,58,.6);opacity:.35;transition:opacity .3s}
+#yuleBack.on{display:block}#yuleBack:hover,#yuleBack:focus-visible{opacity:1}
+#yule.on{display:block}
+#yule iframe{width:100%;height:100%;border:0}
+#yule .fb{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px}
+#yule .fb a{color:var(--gold1)}
+</style>
+
+<style>
+#triv{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:rgba(5,3,2,.62);backdrop-filter:blur(2px)}
+#triv.on{display:grid;animation:fade .35s}
+.tq{position:relative;width:1560px;height:800px;margin-bottom:110px;padding:46px 70px 40px;color:#2a1a0c;border-radius:6px;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at 50% 40%,#f8edd2 0%,#ecd9ac 60%,#cfae74 100%);box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(120,70,20,.45)}
+.tq .top{display:flex;justify-content:space-between;align-items:center;font:700 30px Cinzel,serif;color:#5b1414}
+.tq .badge{padding:8px 22px;border-radius:30px;background:#5b1414;color:#fbeedd;font:700 28px Cinzel,serif}
+.tq .q{font:600 58px/1.2 "EB Garamond",serif;margin:34px 0 28px;text-wrap:balance}
+.tq .opts{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
+.tq .opt{display:flex;align-items:center;gap:22px;font:500 44px/1.15 "EB Garamond",serif;padding:16px 22px;border-radius:12px;background:rgba(91,20,20,.07);box-shadow:inset 0 0 0 2px rgba(91,20,20,.25)}
+.tq .opt b{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#5b1414;color:#fbeedd;font:700 36px Cinzel,serif}
+.tq .write{margin-top:10px;font:italic 500 44px "EB Garamond",serif;color:#4a2e16;border-bottom:3px solid #5b1414;padding-bottom:70px}
+.tq .big{font-size:120px;color:#5b1414;text-align:center;margin:10px 0}
+.tq .ctr{display:flex;justify-content:space-between;margin-top:auto;padding-top:20px}
+.tb{all:unset;cursor:pointer;font:700 30px Cinzel,serif;padding:14px 30px;border-radius:12px;color:#fbeedd;background:#5b1414;box-shadow:0 4px 0 #2a0808}
+.tb.ghost{background:transparent;color:#5b1414;box-shadow:inset 0 0 0 2px #5b1414}
+.tb:focus-visible{outline:3px solid #e2a43a;outline-offset:3px}
+.tb[disabled]{opacity:.3;pointer-events:none}
+.key{display:grid;gap:18px;margin-top:26px}
+.key .r{display:grid;grid-template-columns:70px 1fr auto;gap:20px;align-items:center;padding:16px 22px;border-radius:10px;background:rgba(91,20,20,.06)}
+.key .n{font:700 34px Cinzel,serif;color:#5b1414}
+.key .qq{font:500 30px/1.2 "EB Garamond",serif;color:#4a2e16}
+.key .aa{font:700 46px/1.15 "EB Garamond",serif}
+.key .aa small{font:italic 500 24px "EB Garamond",serif;color:#4a2e16;margin-left:10px}
+.key .p{font:700 30px Cinzel,serif;color:#5b1414;white-space:nowrap}
+</style>
+
+<style>
+#reveal{position:absolute;inset:0;z-index:20;display:none;place-items:center;overflow:hidden;cursor:pointer}
+#reveal.on{display:grid;animation:rvIn .7s ease-out}
+@keyframes rvIn{from{opacity:0}}
+#reveal .vine{position:absolute;width:440px;height:440px;opacity:0;animation:vine 1.6s .3s ease-out forwards}
+@keyframes vine{from{opacity:0;transform:var(--t) scale(.85)}to{opacity:.9;transform:var(--t) scale(1)}}
+#reveal .rv{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center}
+#reveal .who{font:700 96px Cinzel,serif;letter-spacing:.08em;line-height:1;text-shadow:0 4px 20px rgba(0,0,0,.6);color:#fff;opacity:0;animation:up .8s .5s forwards}
+#reveal .med{position:relative;width:280px;height:280px;border-radius:50%;margin:40px 0 70px;display:grid;place-items:center;opacity:0;animation:med 1.1s .9s cubic-bezier(.2,1.4,.4,1) forwards}
+#reveal .med::before{content:"";position:absolute;inset:-70px;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 65%);opacity:.75;animation:pulse 2.4s 1.6s ease-in-out infinite}
+#reveal .med .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--c),var(--dk));box-shadow:0 0 0 6px var(--acc),0 0 0 14px rgba(0,0,0,.35),0 0 0 16px var(--acc)}
+#reveal .med svg{position:relative;width:178px;height:178px}
+@keyframes med{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:1;transform:scale(1.08)}}
+#reveal .wel{font:italic 500 42px "EB Garamond",serif;color:#f3ead6;opacity:0;animation:up .8s 1.6s forwards}
+#reveal .hn{font-size:150px;line-height:1;margin-top:6px;opacity:0;animation:hn 1.2s 1.9s ease-out forwards}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes hn{from{opacity:0;letter-spacing:.3em;filter:blur(8px)}to{opacity:1;letter-spacing:.02em;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}}
+#reveal .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--glow);opacity:0;animation:spark 3.2s ease-out forwards}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+#reveal .tap{position:absolute;bottom:36px;font:italic 500 26px "EB Garamond",serif;color:rgba(243,234,214,.6)}
+</style>
+<div id="reveal" role="dialog" aria-live="polite" aria-label="Sorting"></div>
+  <div id="triv" role="dialog" aria-modal="true" aria-label="Wizarding Trivia"><div class="tq" id="tq"></div></div>
+  <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="parch" id="parch"></div></div>
+  <button id="yuleBack" class="lumos">‹ House Cup</button>
+  <div id="yule"><div class="fb">The Yule log plays here on the TV site.<br><a href="https://www.youtube.com/watch?v=rhfQKp0USYY" target="_blank" rel="noopener">Open it on YouTube</a></div></div>
+
+<style>
+#host{position:absolute;z-index:10;top:0;right:0;bottom:0;width:640px;transform:translateX(100%);transition:transform .35s;overflow:auto;
+  background:rgba(12,9,6,.97);box-shadow:-20px 0 60px rgba(0,0,0,.7);padding:36px 34px;font-size:28px}
+#host.on{transform:none}
+#host h2{margin:0 0 4px;font-size:44px}
+#host p{margin:0 0 18px;font-size:24px;color:#e8dcc0}
+.hrow{display:grid;grid-template-columns:1fr repeat(4,auto);gap:8px;align-items:center;padding:12px 0;border-top:1px solid #3a2c20}
+.hrow .nm{font:700 26px Cinzel,serif}
+.hrow .nm small{display:block;font:500 22px "EB Garamond",serif;color:#e8dcc0}
+.hb{all:unset;cursor:pointer;text-align:center;min-width:64px;padding:12px 8px;border-radius:10px;font:700 22px Cinzel,serif;color:#2a1a0c;background:linear-gradient(#f3d58c,#c28d3e);box-shadow:0 3px 0 #6e4c1c}
+.hb.neg{background:linear-gradient(#7a3328,#4a1a12);color:#f8d9d2;box-shadow:0 3px 0 #240a05}
+.hb:active{transform:translateY(2px);box-shadow:none}
+.hb:focus-visible{outline:3px solid #fff}
+.guests{display:grid;gap:8px;margin-top:8px}
+.g{display:grid;grid-template-columns:1fr repeat(4,44px);gap:6px;align-items:center;font-size:26px}
+.g button{all:unset;cursor:pointer;height:40px;border-radius:8px;opacity:.35;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
+.g button:focus-visible{outline:3px solid var(--gold2)}
+.log{font-size:22px;color:#e8dcc0;margin-top:10px}
+#hostBtn{all:unset;cursor:pointer;position:absolute;z-index:9;right:24px;bottom:24px;width:44px;height:44px;border-radius:50%;opacity:.18;
+  background:radial-gradient(circle,#f3d58c,#8a5a12);transition:opacity .3s}
+#hostBtn:hover,#hostBtn:focus-visible{opacity:.9}
+</style>
+  <aside id="host" aria-label="Headmaster's controls">
+    <h2 class="lumos gold">Headmaster's Desk</h2>
+    <p>Press H to open or close. Points save on this laptop.</p>
+    <div id="hostPts"></div>
+    <div class="hrow" style="grid-template-columns:1fr 150px 120px"><span class="nm">Add any amount<small>Trivia totals, bonuses</small></span>
+      <select id="cHouse" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px"></select>
+      <input id="cAmt" type="number" inputmode="numeric" placeholder="pts" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px;width:100%"></div>
+    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm"></span><button class="hb" id="cAdd">Add points</button></div>
+    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Undo last</span><button class="hb neg" id="undo">Undo</button></div>
+    <div class="log" id="log"></div>
+    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Start the night<small>Sets every house back to 0</small></span><button class="hb neg" id="zero">Reset</button></div>
+    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Trivia questions<small id="sealNote">Sealed, so nobody sees them early</small></span><button class="hb" id="seal">Unseal</button></div>
+    <h2 class="lumos gold" style="margin-top:28px;font-size:36px">The Sorting</h2>
+    <p>Tap a colour to place each guest in a house.</p>
+    <div class="guests" id="guests"></div>
+    <p style="margin-top:22px;font-size:18px">House animal icons by Lorc, Delapouite and contributors at game-icons.net, CC BY 3.0.</p>
+  </aside>
+  <button id="hostBtn" aria-label="Open the Headmaster's controls"></button>
+</div></div>
+
+<script src="matter.min.js"></script>
+<script src="trivia.js"></script>
+<script>
+{
+const HOUSES=[
+  {k:'gryffindor',n:'Gryffindor',c:'#8a1a1f',dk:'#4a0a0e',acc:'#e6b85c',glow:'#d01f35',x:578,banner:{left:72,top:96},tail:'point'},
+  {k:'slytherin',n:'Slytherin',c:'#1c5a39',dk:'#0a2c1b',acc:'#cfd8de',glow:'#1f9d55',x:834,banner:{left:72,top:514},tail:'swallow'},
+  {k:'ravenclaw',n:'Ravenclaw',c:'#1f418f',dk:'#0c1d4c',acc:'#c9d6ec',glow:'#2f6fe0',x:1090,banner:{left:1603,top:96},tail:'crown'},
+  {k:'hufflepuff',n:'Hufflepuff',c:'#e2a62a',dk:'#9a650c',acc:'#1d160b',glow:'#f2b01b',x:1346,banner:{left:1603,top:514},tail:'round',light:true}];
+const EMB={"gryffindor": "<path fill=\"currentColor\" d=\"M123.885 20.447c-10.348.467-21.337 3.146-32.194 5.366l62.492 65.628l-21.645.188c-29.376.187-75.695 6.154-103.555 22.303l31.756 51.576l-40.625 21.098v56.577l46.54 26.32l-46.54 40.076v32.268c28.217-1.233 60.63.636 89.135-8.907l31.902-10.658l-21.828 25.586c-18.76 22-29.782 55.133-50.736 87.713c31.91-2.394 63.352-7.65 96.8-25.81l16.026-8.683l-9.746 77.124c26.333-12.19 52.103-28.923 71.178-49.055c22.683-23.94 35.713-50.49 33.36-72.71l-.074-.75c-18.488-12.687-32.26-31.173-39.236-54.18c-8.414-27.753-5.867-62.33 6.643-101.145c-26.406-4.04-46.536-14.637-57.307-30.11c-12.33-17.716-14.222-39.26-7.738-57.018s22.29-32.165 43.437-33.4c20.558-1.195 44.48 10.033 69.972 36.102c11.368 4.11 21.73 8.034 31.14 11.94c2.434-21.395-1.46-38.033-10.408-52.9c-8.41-13.975-23.217-26.43-41.1-38.582l4.27 42.888l-16.425-10.985C222.37 43.57 168.973 18.49 123.885 20.597l.002-.225zm100.387 77.997c-.436.008-.866 0-1.29 0h-.002c-13.54.785-22.545 9.105-26.937 21.135c-4.393 12.03-3.243 27.353 5.51 39.93c8.755 12.576 25.128 23.158 53.548 24.784l12.595.69l-4.344 11.827c-14.837 40.46-16.242 73.928-8.577 99.212c7.66 25.267 24.04 42.795 47.305 52.56h.037l108.59 38.474c5.65-11.9 11.672-23.813 17.988-35.71a40.6 40.6 0 0 1-16.32 3.41c-22.52 0-40.78-18.262-40.78-40.782c0-22.518 18.26-40.78 40.78-40.78c20.66 0 37.697 15.373 40.373 35.3c10.666-18.062 21.885-36 33.48-53.683l-103.224-52.377l-4.746-5.732c-3.93-13.556-11.515-23.32-26.39-33.324c-14.876-10.002-37.034-19.57-67.784-30.623l-2.08-.767l-1.53-1.607c-23.283-24.532-42.7-32.278-56.202-32.024zm119.04 89.93c8.272 0 14.657 6.387 14.657 14.657c0 8.274-6.387 14.688-14.658 14.688c-8.27 0-14.687-6.414-14.687-14.687c0-8.27 6.416-14.655 14.687-14.655z\"/>", "slytherin": "<path fill=\"currentColor\" d=\"M301.563 20.22c-8.64-.033-17.075.304-25.22.968c-200.737 0-184.708 197.468 0 226c184.71 28.53 137.485 190.906 9.907 190.906c-84.162 0-140.85-19.887-181.03-64.156c-42.064-46.34-12.496-99.594 44.28-51.938c57.026 47.867 100.32 83.576 171.813 28c-89.54 29.698-124.626-42.73-188.313-81.875c-60.388-37.117-138.036 38.746-86 121.25c43.402 68.815 152.713 107.78 243.344 107.78c220.645 0 259.324-271.296 63.094-301.936c-69.28-10.818-119.376-23.398-143.688-61.907c-17.817-28.226 32.672-85.843 97.656-59.688c9.406 15.75 13.877 35.578 15.375 65.47l83.5 39.53l3.22-5.438l.063.125c8.535-4.49 14.952-14.657 20.906-26.03c-10.923 4.674-23.103 4.475-34.69 1.468a85 85 0 0 1-8.092-6c-23.392-19.585-28.737-45.978-11.938-58.97c12.435-9.615 33.52-9.19 53.125-.374c8.603 18.074 9.702 35.265 11.188 52.5c10.24-14.024 15.704-29.453 18.562-45.656l10.72-18.063C421.43 35.528 357.307 20.423 301.56 20.22zm42.812 22.06c13.64.758 28.504 1.625 41.72 9.407l-9.47 16.126c-8.187-4.822-19.96-6.137-33.28-6.876l1.03-18.656z\"/>", "ravenclaw": "<path fill=\"currentColor\" d=\"M35.31 22.3C27.498 42.766 22.138 64.643 20 87.378l103.705 27.79l-4.838 18.052l-99.873-26.763c-.012.954-.035 1.905-.035 2.86a245 245 0 0 0 3.48 41.23h94.146v18.687H26.393a241.5 241.5 0 0 0 13.29 38.547l79.184-21.216l4.838 18.05l-75.64 20.27a243 243 0 0 0 20.396 31.636l61.933-35.756l9.343 16.183l-59.22 34.192a243 243 0 0 0 25.132 24.4l44.73-44.726l13.214 13.215l-43.055 43.052a240 240 0 0 0 28.186 17.357l28.734-49.772l16.186 9.346l-27.987 48.472a237.3 237.3 0 0 0 39.156 12.87c.99 3.566 2.08 7.103 3.25 10.593c-12.36 9.993-24.163 20.49-35.12 31.728a33.7 33.7 0 0 0-14.75-3.373c-18.707 0-33.874 15.164-33.874 33.873c0 1.715.13 3.402.377 5.05c2.02-11.514 12.06-20.265 24.153-20.265c3.103 0 6.068.582 8.8 1.633c-10.103 12.102-19.193 25.08-26.906 39.23c13.897-7.544 27.684-15.755 41.15-24.764a24.5 24.5 0 0 1 1.485 8.43c0 12.122-8.796 22.184-20.352 24.168a34 34 0 0 0 5.168.393c18.71 0 33.873-15.168 33.873-33.875c0-4.17-.757-8.16-2.134-11.848c10.033-7.467 19.823-15.43 29.26-23.984c2.978 5.705 6.203 11.034 9.65 15.818l-43.53 87.17c48.267 22.47 115.7 22.76 157.872 0l-42.13-84.36c3.722-4.81 7.21-10.25 10.426-16.14c8.577 7.617 17.428 14.77 26.483 21.508a33.8 33.8 0 0 0-2.13 11.836c0 18.707 15.165 33.873 33.874 33.873c1.758 0 3.486-.132 5.172-.39c-11.56-1.983-20.355-12.045-20.355-24.168c0-2.964.525-5.805 1.49-8.435c13.464 9.006 27.247 17.223 41.143 24.767c-7.71-14.148-16.78-27.136-26.877-39.238a24.5 24.5 0 0 1 8.775-1.623c12.09 0 22.13 8.75 24.15 20.262c.246-1.647.377-3.332.377-5.047c0-18.71-15.166-33.873-33.875-33.873a33.76 33.76 0 0 0-14.72 3.355c-10.007-10.27-20.74-19.908-31.946-29.12a209 209 0 0 0 5.132-16.886a238 238 0 0 0 23.2-8.283l-28.497-49.356l16.186-9.346l29.34 50.816c9.98-5.11 19.555-10.9 28.672-17.308l-44.146-44.147l13.215-13.216l45.926 45.922a243 243 0 0 0 25.666-24.6l-60.95-35.19l9.343-16.182l63.748 36.804a243 243 0 0 0 20.87-32.07l-77.93-20.883l4.837-18.05l81.534 21.847a241.7 241.7 0 0 0 13.584-39.178h-92.836v-18.687h96.777a245.4 245.4 0 0 0 3.48-41.23c0-1.19-.025-2.376-.044-3.563L397.652 133.22l-4.836-18.054L499.09 86.69c-2.18-22.49-7.52-44.13-15.254-64.39h-.004c-26.517 41.51-83.592 73.934-154.764 87.02c12.67 15.603 20.442 35.52 20.442 57.233c0 31.196-15.723 58.718-39.604 75c-21.27-12.407-42.907-28.878-45.52-43.814l17.653-3.81l-2.235-10.352c15.67-11.335 33.936-9.138 53.433-.01l-18.302-40.414l-41.903 9.04l-2.846-13.188V139l-80.87 17.453l20.458 30.266c-8.595 19.678-2.717 41.68 5.45 58.56c-27.204-15.57-45.592-44.998-45.592-78.73c0-21.713 7.772-41.63 20.44-57.232C118.904 96.234 61.83 63.81 35.312 22.3zm216.45 132.567c5.244-.056 9.98 3.573 11.13 8.9c1.312 6.085-2.557 12.084-8.644 13.397s-12.085-2.556-13.398-8.643c-1.314-6.085 2.556-12.086 8.642-13.4c.76-.163 1.52-.245 2.27-.253z\"/>", "hufflepuff": "<path fill=\"currentColor\" d=\"M104 66.5c-19.49-.86-36.65 3.7-49.18 11.8c-14.94 9.7-24.41 24.2-26.23 41.5c-1.66 15.8 3.26 34.5 18.44 53.9l22.98-17.9c-9.37-12-13.44-23.2-12.41-33c.88-8.4 5.79-15.3 13.07-20c10.69-6.9 25.97-9.3 43.03-6.2c20.3 3.6 42.6 15 63.8 36.1c59.8 80.6 56.4 198.2 56.4 198.2c-49.4 21.9-62.4 85.1-48.2 116.1l70.3 20l70.3-20c14.2-31 1.2-94.2-48.2-116.1c0 0-3.4-117.6 56.4-198.2c21.2-21.1 43.5-32.5 63.8-36.1c17.1-3.1 32.3-.7 43 6.2c7.3 4.7 12.2 11.6 13.1 20c1 9.8-3 21-12.4 33l23 17.9c15.1-19.4 20.1-38.1 18.4-53.9c-1.8-17.3-11.3-31.8-26.2-41.5c-33.4-21.6-99.8-18-154.9 46.2h-92.6c-34.4-40.12-73.3-56.58-105.7-58m-10 109L20.05 299.6l15.8 11.7l-13.48 31c47.66 9.8 93.13 25.5 129.23 68c9.7-68.9-79.86-105.6-79.86-105.6zm323.6 0l22.3 129.2s-89.6 36.7-79.9 105.6c36.1-42.5 81.6-58.2 129.2-68l-13.5-31l15.9-11.7zm-262 68.5c-14.1.3-27.4 8.6-32.9 26.2c.3 28.7 40.6 48.9 66.5 41.2c-6-7.5-19.4-19-48.7-25.6l5.5-24.4c26.3 6 43 15.5 53.7 24.8c-3.2-21-15.8-34.6-30.1-39.8c-4.6-1.7-9.4-2.5-14-2.4m200.8 0c-4.6-.1-9.4.7-14 2.4c-14.3 5.2-26.9 18.8-30.1 39.8c10.7-9.3 27.4-18.8 53.7-24.8l5.5 24.4c-29.3 6.6-42.7 18.1-48.7 25.6c25.9 7.7 66.2-12.5 66.5-41.2c-5.5-17.6-18.8-25.9-32.9-26.2M256 384.6c72.6 0 32.9 51.4 0 51.4c-16.5 0-34.6-13-39.6-26c-4.9-12.6 3.3-25.4 39.6-25.4\"/>"};
+// banner art: unique tail per house, vine damask, trim, medallion with house animal (icons: game-icons.net, CC BY 3.0)
+function bannerSVG(h){
+  const W=245,H=400,T=22,B=H-4, id='b'+h.k;
+  const tails={point:`L${W} ${B-70} L${W/2} ${B} L0 ${B-70}`,
+    swallow:`L${W} ${B} L${W/2} ${B-62} L0 ${B}`,
+    crown:`L${W} ${B-20} L${W*5/6} ${B} L${W*2/3} ${B-38} L${W/2} ${B} L${W/3} ${B-38} L${W/6} ${B} L0 ${B-20}`,
+    round:`L${W} ${B-90} C${W} ${B-20} ${W*.72} ${B} ${W/2} ${B} C${W*.28} ${B} 0 ${B-20} 0 ${B-90}`};
+  const shape=`M0 ${T} L${W} ${T} ${tails[h.tail]} Z`;
+  const pat=h.light?'rgba(29,22,11,.13)':h.acc+'2e';
+  const tabs=[0.12,0.37,0.63,0.88].map(f=>`<rect x="${W*f-11}" y="6" width="22" height="${T+6}" rx="4" fill="${h.dk}" stroke="${h.acc}" stroke-opacity=".5"/>`).join('');
+  return `<svg viewBox="-12 0 269 400" aria-hidden="true"><defs>
+   <pattern id="${id}p" width="54" height="64" patternUnits="userSpaceOnUse"><g fill="none" stroke="${pat}" stroke-width="2"><path d="M27 0 C8 16 46 44 27 64"/></g>
+     <g fill="${pat}"><ellipse cx="18" cy="14" rx="8" ry="3.4" transform="rotate(-35 18 14)"/><ellipse cx="38" cy="30" rx="8" ry="3.4" transform="rotate(30 38 30)"/><ellipse cx="20" cy="48" rx="8" ry="3.4" transform="rotate(-30 20 48)"/><circle cx="42" cy="54" r="2.6"/><circle cx="9" cy="32" r="2.6"/></g></pattern>
+   <linearGradient id="${id}f" x1="0" x2="1"><stop offset="0" stop-color="${h.dk}"/><stop offset=".18" stop-color="${h.c}"/><stop offset=".42" stop-color="${h.c}"/><stop offset=".5" stop-color="${h.dk}" stop-opacity=".9"/><stop offset=".58" stop-color="${h.c}"/><stop offset=".85" stop-color="${h.c}"/><stop offset="1" stop-color="${h.dk}"/></linearGradient>
+   <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#d9a84a"/><stop offset="1" stop-color="#7a5015"/></linearGradient>
+   <clipPath id="${id}c"><path d="${shape}"/></clipPath></defs>
+   ${tabs}
+   <path d="${shape}" fill="url(#${id}f)"/><path d="${shape}" fill="url(#${id}p)"/>
+   <g clip-path="url(#${id}c)"><path d="${shape}" fill="none" stroke="${h.acc}" stroke-width="12"/><path d="${shape}" fill="none" stroke="${h.dk}" stroke-width="22" stroke-opacity=".0"/></g>
+   <path d="${shape}" fill="none" stroke="${h.acc}" stroke-opacity=".55" stroke-width="1.5" transform="translate(${W/2} ${H/2}) scale(.93 .955) translate(${-W/2} ${-H/2})"/>
+   <circle cx="${W/2}" cy="96" r="56" fill="${h.dk}" stroke="${h.acc}" stroke-width="4"/><circle cx="${W/2}" cy="96" r="47" fill="none" stroke="${h.acc}" stroke-opacity=".5" stroke-width="1.5"/>
+   <svg x="${W/2-42}" y="54" width="84" height="84" viewBox="0 0 512 512" style="color:${h.light?'#f2c75a':h.acc}">${EMB[h.k]}</svg>
+   <rect x="-12" y="0" width="269" height="9" rx="4.5" fill="url(#${id}m)"/><circle cx="-12" cy="4.5" r="9" fill="url(#${id}m)"/><circle cx="257" cy="4.5" r="9" fill="url(#${id}m)"/></svg>`;
+}
+const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin'];
+const GAMES={
+  sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
+  quidditch:{t:'Mini Quidditch',lede:'Three hoops, one Quaffle, one golden Snitch',rules:['Everyone gets one throw of the Quaffle.','Land it in any hoop to score a goal.','Each house ends with one throw of the golden Snitch.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 50']},
+  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and write your answers on your sheet',rules:['Multiple choice: circle A, B, C or D.','Hogwarts Hard questions have no choices. Write your answer.','The last question is a wager: bet 0 to 100 points before you see it.','At the end, swap sheets with another house and mark them together.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
+  goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 45 seconds each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
+const MENU=[['sorting','The Sorting'],['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
+const YT='rhfQKp0USYY';
+const PPG=5, GR=15, TOP_MAX=110;
+
+// ---------- state (saved on this laptop) ----------
+let S={scores:{gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0},houseOf:{},log:[]};
+try{ const s=JSON.parse(localStorage.getItem('housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
+const save=()=>{ try{ localStorage.setItem('housecup',JSON.stringify(S)); }catch(e){} };
+
+// ---------- fit 1920x1080 stage to screen ----------
+const stage=document.getElementById('stage');
+const fit=()=>{ const k=Math.min(innerWidth/1920,innerHeight/1080); stage.style.transform=`translate(-50%,-50%) scale(${k})`; };
+addEventListener('resize',fit); fit();
+
+// ---------- build houses ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('houses').innerHTML=HOUSES.map(h=>`
+  <div class="hg" id="hg-${h.k}" style="left:${h.x-113}px"><img src="img/hourglass_back.webp" alt=""><canvas width="560" height="1240"></canvas><img src="img/hourglass_front.webp" alt="${h.n} hourglass"></div>
+  <div class="plaque" id="pl-${h.k}" style="left:${h.x}px"><b>0</b></div>
+  <div class="banner${h.light?' light':''}" style="left:${h.banner.left}px;top:${h.banner.top}px">${bannerSVG(h)}<div class="txt"><h3 class="lumos gold">${h.n}</h3><ul id="bn-${h.k}"></ul></div></div>`).join('');
+
+function renderNames(){ HOUSES.forEach(h=>{ document.getElementById('bn-'+h.k).innerHTML=GUESTS.filter(g=>S.houseOf[g]===h.k).map(g=>`<li>${esc(g)}</li>`).join(''); }); }
+
+// ---------- physics hourglasses ----------
+let A=null; const glasses={};
+const {Engine,Bodies,Composite,Body,Sleeping}=Matter;
+fetch('assets.json').then(r=>r.json()).then(a=>{ A=a; HOUSES.forEach(h=>glasses[h.k]=makeGlass(h)); requestAnimationFrame(loop); });
+
+function makeGlass(h){
+  const geom=A.geom, cv=document.querySelector(`#hg-${h.k} canvas`), ctx=cv.getContext('2d');
+  const engine=Engine.create({enableSleeping:true}); engine.gravity.y=1.1;
+  const sprites=A.gems[h.k].map(([f])=>{const i=new Image(); i.src='img/'+f; return i;});
+  const rows=geom.interior.filter(([y])=>y>=geom.neckY+6), walls=[];
+  for(let i=0;i<rows.length-1;i++){ const [y1,r1]=rows[i],[y2,r2]=rows[i+1];
+    for(const s of [-1,1]){ const x1=geom.cx+s*r1,x2=geom.cx+s*r2, len=Math.hypot(x2-x1,y2-y1)+6, ang=Math.atan2(y2-y1,x2-x1);
+      walls.push(Bodies.rectangle((x1+x2)/2+s*8,(y1+y2)/2,len,16,{isStatic:true,angle:ang,friction:.3})); } }
+  walls.push(Bodies.rectangle(geom.cx,geom.bottomY+14,400,30,{isStatic:true}));
+  Composite.add(engine.world,walls);
+  const top=geom.interior.filter(([y])=>y<geom.neckY-30), slots=[];
+  for(let y=geom.neckY-46,k=0;y>geom.topY+30;y-=GR*1.7,k++){ const row=top.reduce((p,q)=>Math.abs(q[0]-y)<Math.abs(p[0]-y)?q:p); const r=row[1]-GR-2;
+    for(let x=geom.cx-r+(k%2?GR*1.02:0);x<=geom.cx+r;x+=GR*2.05) slots.push({x,y,v:Math.floor(Math.random()*6),a:Math.random()*6.28}); }
+  const G={h,geom,cv,ctx,engine,sprites,slots,bodies:[],leaving:[],queue:0,drip:0};
+  setCount(G,Math.round(S.scores[h.k]/PPG),true);
+  return G;
+}
+function spawn(G,instant){
+  const {geom}=G, y=instant?geom.neckY+90+Math.random()*320:geom.neckY+52, x=geom.cx+(Math.random()-.5)*(instant?140:6);
+  const b=Bodies.circle(x,y,GR*(.92+Math.random()*.16),{restitution:.22,friction:.08,frictionStatic:.4,density:.004,sleepThreshold:40});
+  b.v=Math.floor(Math.random()*6); Body.setAngle(b,Math.random()*6.28); Body.setVelocity(b,{x:(Math.random()-.5)*.6,y:instant?0:3});
+  Composite.add(G.engine.world,b); G.bodies.push(b);
+}
+function setCount(G,target,instant){
+  const have=G.bodies.length+G.queue;
+  if(target>have){ if(instant) for(let i=0;i<target-have;i++) spawn(G,true); else G.queue+=target-have; }
+  else if(target<have){ let n=have-target; const q=Math.min(G.queue,n); G.queue-=q; n-=q;
+    G.bodies.sort((a,b)=>a.position.y-b.position.y);
+    for(const b of G.bodies.splice(0,n)){ Composite.remove(G.engine.world,b); G.leaving.push({x:b.position.x,y:b.position.y,a:b.angle,v:b.v,t:0}); }
+    G.bodies.forEach(b=>Sleeping.set(b,false)); }
+}
+function gem(G,x,y,a,v,s,alpha){ const im=G.sprites[v]; if(!im.complete||!im.naturalWidth) return; const w=GR*2.5*s, h=w*im.height/im.width;
+  const c=G.ctx; c.save(); c.globalAlpha=alpha; c.translate(x,y); c.rotate(a); c.drawImage(im,-w/2,-h/2,w,h); c.restore(); }
+function draw(G,t){
+  const {ctx,geom,bodies}=G; ctx.clearRect(0,0,560,1240);
+  const top=bodies.length?Math.min(...bodies.map(b=>b.position.y)):geom.bottomY, cy=(top+geom.bottomY)/2+40;
+  const gr=ctx.createRadialGradient(geom.cx,cy,10,geom.cx,cy,300); gr.addColorStop(0,G.h.glow+'70'); gr.addColorStop(1,G.h.glow+'00');
+  ctx.fillStyle=gr; ctx.fillRect(0,geom.neckY,560,1240-geom.neckY);
+  const remain=Math.max(0,Math.min(G.slots.length,TOP_MAX-bodies.length-G.queue));
+  for(let i=0;i<remain;i++){ const s=G.slots[i]; gem(G,s.x,s.y,s.a,s.v,1,1); }
+  ctx.fillStyle='rgba(0,0,0,.35)';
+  for(const b of bodies){ ctx.beginPath(); ctx.ellipse(b.position.x+2,b.position.y+5,GR*.95,GR*.6,0,0,6.28); ctx.fill(); }
+  for(const b of bodies) gem(G,b.position.x,b.position.y,b.angle,b.v,b.circleRadius/GR,1);
+  G.leaving=G.leaving.filter(l=>(l.t+=.02)<1);
+  for(const l of G.leaving) gem(G,l.x,l.y-l.t*90,l.a,l.v,1+l.t*.3,1-l.t);
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<bodies.length;i+=9){ const b=bodies[i], p=(Math.sin(t/400+i*1.7)+1)/2; if(p>.85){ ctx.fillStyle=`rgba(255,250,235,${(p-.85)*5})`; ctx.beginPath(); ctx.arc(b.position.x-3,b.position.y-4,2.6,0,6.28); ctx.fill(); } }
+  ctx.globalCompositeOperation='source-over';
+}
+let last=performance.now();
+function loop(t){ const dt=Math.min(32,t-last); last=t;
+  for(const G of Object.values(glasses)){ G.drip+=dt; if(G.queue>0&&G.drip>70){ G.drip=0; G.queue--; spawn(G,false); } Engine.update(G.engine,dt); draw(G,t); }
+  requestAnimationFrame(loop); }
+
+// ---------- scores ----------
+function renderScores(){ HOUSES.forEach(h=>{ document.querySelector(`#pl-${h.k} b`).textContent=S.scores[h.k]; }); }
+function award(k,d,why){ const before=S.scores[k]; S.scores[k]=Math.max(0,before+d); S.log.unshift({k,d:S.scores[k]-before,why:why||''}); S.log=S.log.slice(0,50); save();
+  renderScores(); renderLog(); const pl=document.getElementById('pl-'+k); pl.classList.remove('bump'); void pl.offsetWidth; pl.classList.add('bump');
+  if(glasses[k]) setCount(glasses[k],Math.round(S.scores[k]/PPG),false); }
+function undo(){ const e=S.log.shift(); if(!e) return; S.scores[e.k]=Math.max(0,S.scores[e.k]-e.d); save(); renderScores(); renderLog(); if(glasses[e.k]) setCount(glasses[e.k],Math.round(S.scores[e.k]/PPG),false); }
+
+// ---------- host panel ----------
+const host=document.getElementById('host');
+document.getElementById('hostPts').innerHTML=HOUSES.map(h=>`<div class="hrow"><span class="nm" style="color:${h.glow}">${h.n}</span>
+  <button class="hb neg" data-k="${h.k}" data-d="-10">−10</button><button class="hb" data-k="${h.k}" data-d="10">+10</button>
+  <button class="hb" data-k="${h.k}" data-d="20">+20</button><button class="hb" data-k="${h.k}" data-d="50">+50</button></div>`).join('');
+document.getElementById('hostPts').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) award(b.dataset.k,+b.dataset.d); });
+document.getElementById('undo').addEventListener('click',undo);
+const sealBtn=document.getElementById('seal'), sealNote=document.getElementById('sealNote');
+function renderSeal(){ sealBtn.textContent=S.trivOpen?'Seal again':'Unseal'; sealNote.textContent=S.trivOpen?'Unsealed: Begin the trivia is available':'Sealed, so nobody sees them early'; }
+sealBtn.addEventListener('click',()=>{ if(!S.trivOpen && !sealBtn.dataset.sure){ sealBtn.dataset.sure='1'; sealBtn.textContent='Tap again to unseal'; return; }
+  delete sealBtn.dataset.sure; S.trivOpen=!S.trivOpen; save(); renderSeal(); });
+renderSeal();
+document.getElementById('cHouse').innerHTML=HOUSES.map(h=>`<option value="${h.k}">${h.n}</option>`).join('');
+document.getElementById('cAdd').addEventListener('click',()=>{ const v=parseInt(document.getElementById('cAmt').value,10); if(!v) return; award(document.getElementById('cHouse').value,v); document.getElementById('cAmt').value=''; });
+document.getElementById('zero').addEventListener('click',()=>{ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); });
+function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
+function renderGuests(){ document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g"><span>${esc(g)}</span>${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
+document.getElementById('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(!b) return; const g=b.dataset.g; S.houseOf[g]=S.houseOf[g]===b.dataset.h?undefined:b.dataset.h; save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); });
+const toggleHost=()=>host.classList.toggle('on');
+document.getElementById('hostBtn').addEventListener('click',toggleHost);
+
+// ---------- navigation ----------
+const nav=document.getElementById('nav'), menu=document.getElementById('menu'), gamesBtn=document.getElementById('gamesBtn');
+const yuleBack=document.getElementById('yuleBack');
+const triv=document.getElementById('triv'), tq=document.getElementById('tq');
+const rules=document.getElementById('rules'), parch=document.getElementById('parch'), yule=document.getElementById('yule');
+menu.innerHTML=MENU.map(([k,n])=>`<button role="menuitem" data-game="${k}" class="lumos">${n}</button>`).join('');
+function setView(v,game){
+  menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
+  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
+  (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
+  rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
+  if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`<button class="close" id="closeRules" aria-label="Back to the House Cup">✕</button>
+    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
+    ${g.pts.length?`<div class="pts">${g.pts.map(p=>`<span>${p}</span>`).join('')}</div>`:''}
+    ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<p class="lede" style="margin:26px 0 0">The questions are sealed until the party. The Headmaster can unseal them from the Headmaster's Desk.</p>`):''}`;
+    const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
+    document.getElementById('closeRules').addEventListener('click',()=>setView('cup')); }
+  if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0" allow="autoplay; fullscreen" title="Yule log"></iframe>`); }
+  if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); }
+}
+nav.addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) setView(b.dataset.view); });
+gamesBtn.addEventListener('click',()=>{ const o=!menu.classList.contains('open'); menu.classList.toggle('open',o); gamesBtn.setAttribute('aria-expanded',o); });
+menu.addEventListener('click',e=>{ const b=e.target.closest('[data-game]'); if(b) setView('games',b.dataset.game); });
+yuleBack.addEventListener('click',()=>setView('cup'));
+
+
+
+// ---------- sorting reveal ----------
+const reveal=document.getElementById('reveal'); const rq=[]; let rvTimer=null;
+function vinePath(col){ // original corner foliage: a main branch and two offshoots, dense almond leaves and berries
+  const bez=(p,t)=>{ const m=1-t; return [m**3*p[0]+3*m*m*t*p[2]+3*m*t*t*p[4]+t**3*p[6], m**3*p[1]+3*m*m*t*p[3]+3*m*t*t*p[5]+t**3*p[7]]; };
+  const branches=[[0,0,150,40,210,150,250,260],[250,260,280,350,360,410,500,440],[150,95,200,70,260,80,300,120],[230,200,170,240,140,300,150,360],[330,380,350,330,400,320,440,340]];
+  const leaf=(x,y,ang,len)=>`<path d="M0 0 Q ${len*.45} ${-len*.32} ${len} 0 Q ${len*.45} ${len*.32} 0 0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})" fill="${col}"/>`;
+  let out='';
+  branches.forEach((p,bi)=>{ out+=`<path d="M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}" fill="none" stroke="${col}" stroke-width="${bi<2?3.2:2}" stroke-linecap="round"/>`;
+    const n=bi<2?16:8;
+    for(let i=1;i<=n;i++){ const t=i/(n+1), [x,y]=bez(p,t), [x2,y2]=bez(p,Math.min(1,t+.01)), base=Math.atan2(y2-y,x2-x)*180/Math.PI, side=i%2?1:-1, len=(bi<2?30:22)*(1-t*.35);
+      out+=leaf(x,y,base+side*48,len); if(i%5===0) out+=`<circle cx="${(x+side*16).toFixed(1)}" cy="${(y-side*10).toFixed(1)}" r="4.5" fill="${col}"/><circle cx="${(x+side*24).toFixed(1)}" cy="${(y-side*4).toFixed(1)}" r="3.5" fill="${col}"/>`; }
+    const [ex,ey]=bez(p,1),[px,py]=bez(p,.97); out+=leaf(ex,ey,Math.atan2(ey-py,ex-px)*180/Math.PI,bi<2?34:24);
+  });
+  return out;
+}
+function showReveal(name,hk){
+  const h=HOUSES.find(x=>x.k===hk); const col=h.light?'#f6e2a6':'#e9eef7';
+  const corners=[['0','0','scale(1,1)'],['auto','0','scale(-1,1)'],['0','auto','scale(1,-1)'],['auto','auto','scale(-1,-1)']];
+  reveal.style.background=`radial-gradient(ellipse 60% 70% at 50% 45%, ${h.c} 0%, ${h.dk} 48%, #05060c 100%), #05060c`;
+  reveal.style.setProperty('--glow',h.glow); reveal.style.setProperty('--c',h.c); reveal.style.setProperty('--dk',h.dk); reveal.style.setProperty('--acc',h.light?'#1d160b':h.acc);
+  let sp=''; for(let i=0;i<46;i++){ const a=Math.random()*6.28, r=260+Math.random()*420; sp+=`<span class="spark" style="left:${960+Math.cos(a)*40}px;top:${470+Math.sin(a)*40}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-120}px;animation-delay:${1+Math.random()*1.6}s"></span>`; }
+  reveal.innerHTML=corners.map(([l,t,tr])=>`<svg class="vine" viewBox="0 0 520 520" style="${l==='0'?'left:0':'right:0'};${t==='0'?'top:0':'bottom:0'};--t:${tr};transform:${tr}">${vinePath(col)}</svg>`).join('')+sp+
+    `<div class="rv"><div class="who">${esc(name)}</div><div class="med"><div class="ring"></div><svg viewBox="0 0 512 512" style="color:${h.light?'#1d160b':h.acc}">${EMB[hk]}</svg></div>
+     <div class="wel">Welcome to</div><div class="hn lumos ${h.light?'':'gold'}" style="${h.light?'color:#f6d35a;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))':''}">${h.n}</div></div><div class="tap">Click to continue</div>`;
+  reveal.classList.remove('on'); void reveal.offsetWidth; reveal.classList.add('on');
+  clearTimeout(rvTimer); rvTimer=setTimeout(nextReveal,8000);
+}
+function nextReveal(){ clearTimeout(rvTimer); const n=rq.shift(); if(n) showReveal(n[0],n[1]); else reveal.classList.remove('on'); }
+function queueReveal(name,hk){ rq.push([name,hk]); if(!reveal.classList.contains('on')) nextReveal(); }
+reveal.addEventListener('click',nextReveal);
+
+// ---------- trivia ----------
+let TB=null; try{ TB=JSON.parse(atob(window.__T.split('').reverse().join(''))); }catch(e){}
+const QS=TB?TB.questions:[], N=QS.length, KEYPAGE=4, KPAGES=Math.ceil(N/KEYPAGE);
+// steps: one per question, an extra wager intro before the final, then the answer key pages
+const PR=[{type:'mc',q:'Which platform does the Hogwarts Express leave from?',opts:['9¾','7½','10','3'],ans:0},{type:'open',q:"What is the name of the Weasley twins' joke shop?",ans:"Weasleys' Wizard Wheezes"}];
+const STEPS=[{k:'p',i:0},{k:'p',i:1},{k:'pAns'}]; QS.forEach((q,i)=>{ if(q.type==='wager') STEPS.push({k:'wagerIntro',i}); STEPS.push({k:'q',i}); }); STEPS.push({k:'keyIntro'}); for(let p=0;p<KPAGES;p++) STEPS.push({k:'key',p});
+let ts=Math.min(S.trivStep||0,STEPS.length-1);
+const L='ABCD';
+function renderTriv(){
+  if(!TB){ tq.innerHTML='<p class="q">The trivia questions did not load.</p>'; return; }
+  const st=STEPS[ts]; S.trivStep=ts; save(); let body='';
+  const ctr=`<div class="ctr"><button class="tb ghost" id="tPrev" ${ts===0?'disabled':''}>‹ Back</button><button class="tb ghost" id="tExit">House Cup</button><button class="tb" id="tNext" ${ts===STEPS.length-1?'disabled':''}>Next ›</button></div>`;
+  if(st.k==='p'){ const q=PR[st.i];
+    body=`<div class="top"><span>Practice ${st.i+1} · fill in P${st.i+1} on your sheet</span><span class="badge">Practice · 0</span></div><div class="q">${esc(q.q)}</div>`+
+      (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`:`<div class="write">Write your answer on your sheet</div>`);
+  } else if(st.k==='pAns'){
+    body=`<div class="top"><span>Practice answers</span><span class="badge">Practice · 0</span></div><div class="key">`+PR.map((q,j)=>`<div class="r"><span class="n">P${j+1}</span><div><div class="qq">${esc(q.q)}</div><div class="aa">${esc(q.type==='mc'?L[q.ans]+' · '+q.opts[q.ans]:q.ans)}</div></div><span class="p">0</span></div>`).join('')+
+      `</div><div class="q" style="font-size:44px;text-align:center;margin-top:40px">Got it? Now for the real thing…</div>`;
+  } else if(st.k==='q'){ const q=QS[st.i], num=st.i+1;
+    const badge=q.type==='wager'?'Final Wager':`${q.cat} · ${q.pts}`;
+    body=`<div class="top"><span>Question ${num} of ${N}</span><span class="badge">${badge}</span></div><div class="q">${esc(q.q)}</div>`+
+      (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`
+                    :`<div class="write">Write your answer on your sheet${q.type==='wager'?' · then double-check your wager':''}</div>`);
+  } else if(st.k==='wagerIntro'){
+    body=`<div class="top"><span>The Final Question</span><span class="badge">Final Wager</span></div>
+      <div class="q" style="text-align:center;margin-top:60px">Before you see the question, write your wager on your sheet.</div>
+      <div class="big" style="font-family:Cinzel,serif;font-weight:700">0 to ${TB.wagerMax} points</div>
+      <div class="q" style="text-align:center;font-size:44px;margin:0">Right answer: win your wager. Wrong answer: lose it.</div>`;
+  } else if(st.k==='keyIntro'){
+    body=`<div class="top"><span>Wizarding Trivia</span><span class="badge">Answers</span></div>
+      <div class="big lumos" style="margin-top:70px">Swap your sheets</div>
+      <div class="q" style="text-align:center;font-size:48px">Trade sheets with another house. Mark each answer as the answers appear, then add up the points.</div>`;
+  } else { const from=st.p*KEYPAGE, rows=QS.slice(from,from+KEYPAGE);
+    body=`<div class="top"><span>Answers · ${from+1}–${from+rows.length}</span><span class="badge">Page ${st.p+1} of ${KPAGES}</span></div><div class="key">`+
+      rows.map((q,j)=>{ const a=q.type==='mc'?`${L[q.ans]} · ${q.opts[q.ans]}`:q.ans; const pts=q.type==='wager'?'± wager':q.pts;
+        return `<div class="r"><span class="n">${from+j+1}</span><div><div class="qq">${esc(q.q)}</div><div class="aa">${esc(a)}${q.accept?`<small>${esc(q.accept)}</small>`:''}</div></div><span class="p">${pts}</span></div>`; }).join('')+`</div>`;
+  }
+  tq.innerHTML=body+ctr;
+  document.getElementById('tPrev').addEventListener('click',()=>{ if(ts>0){ ts--; renderTriv(); } });
+  document.getElementById('tNext').addEventListener('click',()=>{ if(ts<STEPS.length-1){ ts++; renderTriv(); } });
+  document.getElementById('tExit').addEventListener('click',()=>setView('cup'));
+}
+function restartTriv(){ ts=0; S.trivStep=0; save(); }
+addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,textarea')) return;
+  if(e.key==='h'||e.key==='H') toggleHost(); else if(e.key==='Escape'){ if(reveal.classList.contains('on')){ nextReveal(); return; } host.classList.remove('on'); setView('cup'); }
+  else if(triv.classList.contains('on')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ const b=document.getElementById(e.key==='ArrowRight'?'tNext':'tPrev'); if(b&&!b.disabled) b.click(); } });
+
+renderScores(); renderNames(); renderLog(); renderGuests();
+}
+</script>
+</body>
+</html>
