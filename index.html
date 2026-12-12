@@ -11,7 +11,7 @@
 /* VOICE: cinematic, candlelit, celebratory. IDEA: the Great Hall points hourglasses on Christmas night.
    PICTURE: four rendered glass hourglasses on a stone shelf under a carved arch.
    COLOUR and TYPE: moonlit midnight blue over warm stone, beveled poster gold; Lumos display, EB Garamond text, Cinzel numerals.
-   LAYOUT: fixed 1920x1080 stage scaled to the screen; banners at the sides, nav along the bottom. */
+   LAYOUT: fixed 1920x1080 stage scaled to the screen; banners at the sides, tvOS-style tab bar at the top that hides when idle. */
 @font-face{font-family:Lumos;src:url(fonts/lumos.woff2) format("woff2");font-display:block}
 :root{color-scheme:dark;--gold1:#fff1b8;--gold2:#e2a43a;--gold3:#8a5a12;--ink:#fbf3df;--night:#0b1a3a}
 *{box-sizing:border-box;min-width:0}
@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:#050403;color:var(--ink);overflow:hidd
 #fallback{position:absolute;inset:0}
 .title{position:absolute;left:0;right:0;top:118px;text-align:center;line-height:1}
 .title .t1{font-size:84px}
-.title .t2{font-size:26px;margin:2px 0 6px 210px;display:block}
+.title .t2{font-size:34px;margin:2px 0 6px 210px;display:block}
 .title .t3{font-size:44px}
 </style>
 <div id="fit"><div id="stage">
@@ -76,17 +76,26 @@ html,body{margin:0;height:100%;background:#050403;color:var(--ink);overflow:hidd
   <div id="houses"></div>
 
 <style>
-nav{position:absolute;z-index:5;left:0;right:0;bottom:46px;display:flex;justify-content:space-around;padding:0 200px;transition:opacity .4s}
-nav button{all:unset;cursor:pointer;position:relative;font-size:48px;color:#fff;padding:6px 18px;border-radius:8px}
-nav button:focus-visible{outline:3px solid var(--gold2)}
-nav button[aria-current=true]::before{content:"";position:absolute;left:50%;top:-18px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#f2a71b;box-shadow:0 0 12px #f2a71b}
-nav .chev{display:inline-block;width:22px;height:22px;border-right:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(45deg) translateY(-8px);margin-left:14px;transition:transform .2s}
+nav{position:absolute;z-index:5;left:50%;top:26px;display:flex;gap:6px;padding:7px;border-radius:60px;transform:translate(-50%,0);
+  background:rgba(30,22,14,.42);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:inset 0 0 0 1.5px rgba(255,236,190,.22),0 10px 30px rgba(0,0,0,.35);transition:opacity .45s,transform .45s}
+body.idle nav{opacity:0!important;transform:translate(-50%,-140%);pointer-events:none}
+nav button{all:unset;cursor:pointer;position:relative;font-size:36px;line-height:1;color:#f6eedb;padding:13px 32px 10px;border-radius:50px;
+  transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+nav button[aria-current=true]{background:rgba(255,241,205,.92);color:#2a1a0c}
+nav button.focus,nav button:focus-visible{outline:none;transform:scale(1.1) translateY(-2px);background:#fff3d0;color:#2a1a0c;box-shadow:0 14px 28px rgba(0,0,0,.5)}
+nav .chev{display:inline-block;width:14px;height:14px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translateY(-6px);margin-left:14px;transition:transform .2s}
 nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
-.menu{position:absolute;z-index:6;bottom:130px;left:50%;transform:translateX(-50%);min-width:420px;padding:14px;border-radius:14px;display:none;
-  background:linear-gradient(180deg,rgba(20,14,9,.96),rgba(8,6,4,.96));box-shadow:0 0 0 2px #8a6a3a,0 20px 50px rgba(0,0,0,.7)}
-.menu.open{display:block}
-.menu button{all:unset;display:block;cursor:pointer;font-size:38px;color:#fff;text-align:center;padding:12px 24px;border-radius:10px}
-.menu button:hover,.menu button:focus-visible{background:rgba(226,164,58,.2)}
+.menu{position:absolute;z-index:6;top:118px;left:50%;transform:translateX(-50%);min-width:460px;padding:12px;border-radius:30px;display:none;
+  background:rgba(30,22,14,.55);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);
+  box-shadow:inset 0 0 0 1.5px rgba(255,236,190,.22),0 24px 60px rgba(0,0,0,.6)}
+.menu.open{display:block;animation:drop .25s ease-out}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-12px)}}
+.menu button{all:unset;display:block;cursor:pointer;font-size:38px;color:#f6eedb;text-align:center;padding:16px 28px 12px;border-radius:22px;transition:transform .2s,background .2s,color .2s,box-shadow .2s}
+.menu button:hover,.menu button.focus,.menu button:focus-visible{outline:none;background:#fff3d0;color:#2a1a0c;transform:scale(1.06);box-shadow:0 12px 24px rgba(0,0,0,.45)}
+body.idle,body.idle *{cursor:none!important}
+body.idle #yuleBack{opacity:0!important;pointer-events:none}
+#yuleBack{transition:opacity .45s}
 </style>
   <nav id="nav">
     <button data-view="cup" aria-current="true" class="lumos">House Cup</button>
@@ -96,10 +105,12 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
   <div class="menu" id="menu" role="menu"></div>
 
 <style>
-.overlay{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,3,2,.62);backdrop-filter:blur(2px)}
+.overlay{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,3,2,.45);backdrop-filter:blur(16px) brightness(.8);-webkit-backdrop-filter:blur(16px) brightness(.8)}
 .overlay.on{display:grid;animation:fade .35s}
+.overlay.on .parch{animation:zin .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes zin{from{opacity:0;transform:scale(.94)}}
 @keyframes fade{from{opacity:0}}
-.parch{position:relative;width:1180px;max-height:820px;margin-bottom:110px;padding:56px 84px 60px;color:#2a1a0c;border-radius:6px;
+.parch{position:relative;width:1180px;max-height:820px;margin-bottom:0;padding:56px 84px 60px;color:#2a1a0c;border-radius:6px;
   background:radial-gradient(ellipse at 50% 40%,#f8edd2 0%,#ecd9ac 60%,#cfae74 100%);
   box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(120,70,20,.45)}
 .parch h2{margin:0 0 6px;font-size:76px;line-height:1;text-align:center;color:#5b1414}
@@ -114,14 +125,14 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 #yuleBack{all:unset;cursor:pointer;position:absolute;z-index:7;top:28px;left:32px;display:none;padding:14px 26px;border-radius:40px;font-size:34px;color:#fff;
   background:rgba(10,7,4,.55);box-shadow:0 0 0 2px rgba(226,164,58,.6);opacity:.35;transition:opacity .3s}
 #yuleBack.on{display:block}#yuleBack:hover,#yuleBack:focus-visible{opacity:1}
-#yule.on{display:block}
+#yule.on{display:block;animation:fade .6s}
 #yule iframe{width:100%;height:100%;border:0}
 #yule .fb{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px}
 #yule .fb a{color:var(--gold1)}
 </style>
 
 <style>
-#triv{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:rgba(5,3,2,.62);backdrop-filter:blur(2px)}
+#triv{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:rgba(5,3,2,.45);backdrop-filter:blur(16px) brightness(.8);-webkit-backdrop-filter:blur(16px) brightness(.8)}
 #triv.on{display:grid;animation:fade .35s}
 .tq{position:relative;width:1560px;height:800px;margin-bottom:110px;padding:46px 70px 40px;color:#2a1a0c;border-radius:6px;display:flex;flex-direction:column;
   background:radial-gradient(ellipse at 50% 40%,#f8edd2 0%,#ecd9ac 60%,#cfae74 100%);box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(120,70,20,.45)}
@@ -223,10 +234,10 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 <script>
 {
 const HOUSES=[
-  {k:'gryffindor',n:'Gryffindor',c:'#8a1a1f',dk:'#4a0a0e',acc:'#e6b85c',glow:'#d01f35',x:578,banner:{left:72,top:96},tail:'point'},
-  {k:'slytherin',n:'Slytherin',c:'#1c5a39',dk:'#0a2c1b',acc:'#cfd8de',glow:'#1f9d55',x:834,banner:{left:72,top:514},tail:'swallow'},
-  {k:'ravenclaw',n:'Ravenclaw',c:'#1f418f',dk:'#0c1d4c',acc:'#c9d6ec',glow:'#2f6fe0',x:1090,banner:{left:1603,top:96},tail:'crown'},
-  {k:'hufflepuff',n:'Hufflepuff',c:'#e2a62a',dk:'#9a650c',acc:'#1d160b',glow:'#f2b01b',x:1346,banner:{left:1603,top:514},tail:'round',light:true}];
+  {k:'gryffindor',n:'Gryffindor',c:'#8a1a1f',dk:'#4a0a0e',acc:'#e6b85c',glow:'#d01f35',x:578,banner:{left:92,top:96},tail:'point'},
+  {k:'slytherin',n:'Slytherin',c:'#1c5a39',dk:'#0a2c1b',acc:'#cfd8de',glow:'#1f9d55',x:834,banner:{left:92,top:514},tail:'swallow'},
+  {k:'ravenclaw',n:'Ravenclaw',c:'#1f418f',dk:'#0c1d4c',acc:'#c9d6ec',glow:'#2f6fe0',x:1090,banner:{left:1583,top:96},tail:'crown'},
+  {k:'hufflepuff',n:'Hufflepuff',c:'#e2a62a',dk:'#9a650c',acc:'#1d160b',glow:'#f2b01b',x:1346,banner:{left:1583,top:514},tail:'round',light:true}];
 const EMB={"gryffindor": "<path fill=\"currentColor\" d=\"M123.885 20.447c-10.348.467-21.337 3.146-32.194 5.366l62.492 65.628l-21.645.188c-29.376.187-75.695 6.154-103.555 22.303l31.756 51.576l-40.625 21.098v56.577l46.54 26.32l-46.54 40.076v32.268c28.217-1.233 60.63.636 89.135-8.907l31.902-10.658l-21.828 25.586c-18.76 22-29.782 55.133-50.736 87.713c31.91-2.394 63.352-7.65 96.8-25.81l16.026-8.683l-9.746 77.124c26.333-12.19 52.103-28.923 71.178-49.055c22.683-23.94 35.713-50.49 33.36-72.71l-.074-.75c-18.488-12.687-32.26-31.173-39.236-54.18c-8.414-27.753-5.867-62.33 6.643-101.145c-26.406-4.04-46.536-14.637-57.307-30.11c-12.33-17.716-14.222-39.26-7.738-57.018s22.29-32.165 43.437-33.4c20.558-1.195 44.48 10.033 69.972 36.102c11.368 4.11 21.73 8.034 31.14 11.94c2.434-21.395-1.46-38.033-10.408-52.9c-8.41-13.975-23.217-26.43-41.1-38.582l4.27 42.888l-16.425-10.985C222.37 43.57 168.973 18.49 123.885 20.597l.002-.225zm100.387 77.997c-.436.008-.866 0-1.29 0h-.002c-13.54.785-22.545 9.105-26.937 21.135c-4.393 12.03-3.243 27.353 5.51 39.93c8.755 12.576 25.128 23.158 53.548 24.784l12.595.69l-4.344 11.827c-14.837 40.46-16.242 73.928-8.577 99.212c7.66 25.267 24.04 42.795 47.305 52.56h.037l108.59 38.474c5.65-11.9 11.672-23.813 17.988-35.71a40.6 40.6 0 0 1-16.32 3.41c-22.52 0-40.78-18.262-40.78-40.782c0-22.518 18.26-40.78 40.78-40.78c20.66 0 37.697 15.373 40.373 35.3c10.666-18.062 21.885-36 33.48-53.683l-103.224-52.377l-4.746-5.732c-3.93-13.556-11.515-23.32-26.39-33.324c-14.876-10.002-37.034-19.57-67.784-30.623l-2.08-.767l-1.53-1.607c-23.283-24.532-42.7-32.278-56.202-32.024zm119.04 89.93c8.272 0 14.657 6.387 14.657 14.657c0 8.274-6.387 14.688-14.658 14.688c-8.27 0-14.687-6.414-14.687-14.687c0-8.27 6.416-14.655 14.687-14.655z\"/>", "slytherin": "<path fill=\"currentColor\" d=\"M301.563 20.22c-8.64-.033-17.075.304-25.22.968c-200.737 0-184.708 197.468 0 226c184.71 28.53 137.485 190.906 9.907 190.906c-84.162 0-140.85-19.887-181.03-64.156c-42.064-46.34-12.496-99.594 44.28-51.938c57.026 47.867 100.32 83.576 171.813 28c-89.54 29.698-124.626-42.73-188.313-81.875c-60.388-37.117-138.036 38.746-86 121.25c43.402 68.815 152.713 107.78 243.344 107.78c220.645 0 259.324-271.296 63.094-301.936c-69.28-10.818-119.376-23.398-143.688-61.907c-17.817-28.226 32.672-85.843 97.656-59.688c9.406 15.75 13.877 35.578 15.375 65.47l83.5 39.53l3.22-5.438l.063.125c8.535-4.49 14.952-14.657 20.906-26.03c-10.923 4.674-23.103 4.475-34.69 1.468a85 85 0 0 1-8.092-6c-23.392-19.585-28.737-45.978-11.938-58.97c12.435-9.615 33.52-9.19 53.125-.374c8.603 18.074 9.702 35.265 11.188 52.5c10.24-14.024 15.704-29.453 18.562-45.656l10.72-18.063C421.43 35.528 357.307 20.423 301.56 20.22zm42.812 22.06c13.64.758 28.504 1.625 41.72 9.407l-9.47 16.126c-8.187-4.822-19.96-6.137-33.28-6.876l1.03-18.656z\"/>", "ravenclaw": "<path fill=\"currentColor\" d=\"M35.31 22.3C27.498 42.766 22.138 64.643 20 87.378l103.705 27.79l-4.838 18.052l-99.873-26.763c-.012.954-.035 1.905-.035 2.86a245 245 0 0 0 3.48 41.23h94.146v18.687H26.393a241.5 241.5 0 0 0 13.29 38.547l79.184-21.216l4.838 18.05l-75.64 20.27a243 243 0 0 0 20.396 31.636l61.933-35.756l9.343 16.183l-59.22 34.192a243 243 0 0 0 25.132 24.4l44.73-44.726l13.214 13.215l-43.055 43.052a240 240 0 0 0 28.186 17.357l28.734-49.772l16.186 9.346l-27.987 48.472a237.3 237.3 0 0 0 39.156 12.87c.99 3.566 2.08 7.103 3.25 10.593c-12.36 9.993-24.163 20.49-35.12 31.728a33.7 33.7 0 0 0-14.75-3.373c-18.707 0-33.874 15.164-33.874 33.873c0 1.715.13 3.402.377 5.05c2.02-11.514 12.06-20.265 24.153-20.265c3.103 0 6.068.582 8.8 1.633c-10.103 12.102-19.193 25.08-26.906 39.23c13.897-7.544 27.684-15.755 41.15-24.764a24.5 24.5 0 0 1 1.485 8.43c0 12.122-8.796 22.184-20.352 24.168a34 34 0 0 0 5.168.393c18.71 0 33.873-15.168 33.873-33.875c0-4.17-.757-8.16-2.134-11.848c10.033-7.467 19.823-15.43 29.26-23.984c2.978 5.705 6.203 11.034 9.65 15.818l-43.53 87.17c48.267 22.47 115.7 22.76 157.872 0l-42.13-84.36c3.722-4.81 7.21-10.25 10.426-16.14c8.577 7.617 17.428 14.77 26.483 21.508a33.8 33.8 0 0 0-2.13 11.836c0 18.707 15.165 33.873 33.874 33.873c1.758 0 3.486-.132 5.172-.39c-11.56-1.983-20.355-12.045-20.355-24.168c0-2.964.525-5.805 1.49-8.435c13.464 9.006 27.247 17.223 41.143 24.767c-7.71-14.148-16.78-27.136-26.877-39.238a24.5 24.5 0 0 1 8.775-1.623c12.09 0 22.13 8.75 24.15 20.262c.246-1.647.377-3.332.377-5.047c0-18.71-15.166-33.873-33.875-33.873a33.76 33.76 0 0 0-14.72 3.355c-10.007-10.27-20.74-19.908-31.946-29.12a209 209 0 0 0 5.132-16.886a238 238 0 0 0 23.2-8.283l-28.497-49.356l16.186-9.346l29.34 50.816c9.98-5.11 19.555-10.9 28.672-17.308l-44.146-44.147l13.215-13.216l45.926 45.922a243 243 0 0 0 25.666-24.6l-60.95-35.19l9.343-16.182l63.748 36.804a243 243 0 0 0 20.87-32.07l-77.93-20.883l4.837-18.05l81.534 21.847a241.7 241.7 0 0 0 13.584-39.178h-92.836v-18.687h96.777a245.4 245.4 0 0 0 3.48-41.23c0-1.19-.025-2.376-.044-3.563L397.652 133.22l-4.836-18.054L499.09 86.69c-2.18-22.49-7.52-44.13-15.254-64.39h-.004c-26.517 41.51-83.592 73.934-154.764 87.02c12.67 15.603 20.442 35.52 20.442 57.233c0 31.196-15.723 58.718-39.604 75c-21.27-12.407-42.907-28.878-45.52-43.814l17.653-3.81l-2.235-10.352c15.67-11.335 33.936-9.138 53.433-.01l-18.302-40.414l-41.903 9.04l-2.846-13.188V139l-80.87 17.453l20.458 30.266c-8.595 19.678-2.717 41.68 5.45 58.56c-27.204-15.57-45.592-44.998-45.592-78.73c0-21.713 7.772-41.63 20.44-57.232C118.904 96.234 61.83 63.81 35.312 22.3zm216.45 132.567c5.244-.056 9.98 3.573 11.13 8.9c1.312 6.085-2.557 12.084-8.644 13.397s-12.085-2.556-13.398-8.643c-1.314-6.085 2.556-12.086 8.642-13.4c.76-.163 1.52-.245 2.27-.253z\"/>", "hufflepuff": "<path fill=\"currentColor\" d=\"M104 66.5c-19.49-.86-36.65 3.7-49.18 11.8c-14.94 9.7-24.41 24.2-26.23 41.5c-1.66 15.8 3.26 34.5 18.44 53.9l22.98-17.9c-9.37-12-13.44-23.2-12.41-33c.88-8.4 5.79-15.3 13.07-20c10.69-6.9 25.97-9.3 43.03-6.2c20.3 3.6 42.6 15 63.8 36.1c59.8 80.6 56.4 198.2 56.4 198.2c-49.4 21.9-62.4 85.1-48.2 116.1l70.3 20l70.3-20c14.2-31 1.2-94.2-48.2-116.1c0 0-3.4-117.6 56.4-198.2c21.2-21.1 43.5-32.5 63.8-36.1c17.1-3.1 32.3-.7 43 6.2c7.3 4.7 12.2 11.6 13.1 20c1 9.8-3 21-12.4 33l23 17.9c15.1-19.4 20.1-38.1 18.4-53.9c-1.8-17.3-11.3-31.8-26.2-41.5c-33.4-21.6-99.8-18-154.9 46.2h-92.6c-34.4-40.12-73.3-56.58-105.7-58m-10 109L20.05 299.6l15.8 11.7l-13.48 31c47.66 9.8 93.13 25.5 129.23 68c9.7-68.9-79.86-105.6-79.86-105.6zm323.6 0l22.3 129.2s-89.6 36.7-79.9 105.6c36.1-42.5 81.6-58.2 129.2-68l-13.5-31l15.9-11.7zm-262 68.5c-14.1.3-27.4 8.6-32.9 26.2c.3 28.7 40.6 48.9 66.5 41.2c-6-7.5-19.4-19-48.7-25.6l5.5-24.4c26.3 6 43 15.5 53.7 24.8c-3.2-21-15.8-34.6-30.1-39.8c-4.6-1.7-9.4-2.5-14-2.4m200.8 0c-4.6-.1-9.4.7-14 2.4c-14.3 5.2-26.9 18.8-30.1 39.8c10.7-9.3 27.4-18.8 53.7-24.8l5.5 24.4c-29.3 6.6-42.7 18.1-48.7 25.6c25.9 7.7 66.2-12.5 66.5-41.2c-5.5-17.6-18.8-25.9-32.9-26.2M256 384.6c72.6 0 32.9 51.4 0 51.4c-16.5 0-34.6-13-39.6-26c-4.9-12.6 3.3-25.4 39.6-25.4\"/>"};
 // banner art: unique tail per house, vine damask, trim, medallion with house animal (icons: game-icons.net, CC BY 3.0)
 function bannerSVG(h){
@@ -373,18 +384,18 @@ const nav=document.getElementById('nav'), menu=document.getElementById('menu'), 
 const yuleBack=document.getElementById('yuleBack');
 const triv=document.getElementById('triv'), tq=document.getElementById('tq');
 const rules=document.getElementById('rules'), parch=document.getElementById('parch'), yule=document.getElementById('yule');
+rules.addEventListener('click',e=>{ if(e.target===rules) setView('cup'); });
 menu.innerHTML=MENU.map(([k,n])=>`<button role="menuitem" data-game="${k}" class="lumos">${n}</button>`).join('');
 function setView(v,game){
   menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
   (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
   rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
-  if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`<button class="close" id="closeRules" aria-label="Back to the House Cup">✕</button>
-    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
+  if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
     ${g.pts.length?`<div class="pts">${g.pts.map(p=>`<span>${p}</span>`).join('')}</div>`:''}
     ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<p class="lede" style="margin:26px 0 0">The questions are sealed until the party. The Headmaster can unseal them from the Headmaster's Desk.</p>`):''}`;
     const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
-    document.getElementById('closeRules').addEventListener('click',()=>setView('cup')); }
+    }
   if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0" allow="autoplay; fullscreen" title="Yule log"></iframe>`); }
   if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); }
 }
@@ -418,7 +429,7 @@ function showReveal(name,hk){
   let sp=''; for(let i=0;i<46;i++){ const a=Math.random()*6.28, r=260+Math.random()*420; sp+=`<span class="spark" style="left:${960+Math.cos(a)*40}px;top:${470+Math.sin(a)*40}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-120}px;animation-delay:${1+Math.random()*1.6}s"></span>`; }
   reveal.innerHTML=corners.map(([l,t,tr])=>`<svg class="vine" viewBox="0 0 520 520" style="${l==='0'?'left:0':'right:0'};${t==='0'?'top:0':'bottom:0'};--t:${tr};transform:${tr}">${vinePath(col)}</svg>`).join('')+sp+
     `<div class="rv"><div class="who">${esc(name)}</div><div class="med"><div class="ring"></div><svg viewBox="0 0 512 512" style="color:${h.light?'#1d160b':h.acc}">${EMB[hk]}</svg></div>
-     <div class="wel">Welcome to</div><div class="hn lumos ${h.light?'':'gold'}" style="${h.light?'color:#f6d35a;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))':''}">${h.n}</div></div><div class="tap">Click to continue</div>`;
+     <div class="wel">Welcome to</div><div class="hn lumos ${h.light?'':'gold'}" style="${h.light?'color:#f6d35a;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))':''}">${h.n}</div></div>`;
   reveal.classList.remove('on'); void reveal.offsetWidth; reveal.classList.add('on');
   clearTimeout(rvTimer); rvTimer=setTimeout(nextReveal,8000);
 }
@@ -472,6 +483,37 @@ function restartTriv(){ ts=0; S.trivStep=0; save(); }
 addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,textarea')) return;
   if(e.key==='h'||e.key==='H') toggleHost(); else if(e.key==='Escape'){ if(reveal.classList.contains('on')){ nextReveal(); return; } host.classList.remove('on'); setView('cup'); }
   else if(triv.classList.contains('on')&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ const b=document.getElementById(e.key==='ArrowRight'?'tNext':'tPrev'); if(b&&!b.disabled) b.click(); } });
+
+// ---------- tvOS-style focus + auto-hiding tab bar ----------
+let idleT=null; const IDLE_MS=4000;
+function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT=setTimeout(()=>{ if(!menu.classList.contains('open')&&!host.classList.contains('on')){ document.body.classList.add('idle'); clearFocus(); } },IDLE_MS); }
+addEventListener('mousemove',wake); addEventListener('mousedown',wake);
+const tabs=()=>[...nav.querySelectorAll('button')], items=()=>[...menu.querySelectorAll('button')];
+function clearFocus(){ document.querySelectorAll('nav button.focus,.menu button.focus').forEach(b=>b.classList.remove('focus')); }
+function focusEl(b){ clearFocus(); if(b) b.classList.add('focus'); }
+const cur=()=>document.querySelector('nav button.focus,.menu button.focus');
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea')) return;
+  if(triv.classList.contains('on')||reveal.classList.contains('on')||host.classList.contains('on')) return;
+  const k=e.key, wasIdle=document.body.classList.contains('idle'); if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(k)) return;
+  e.preventDefault(); wake();
+  let f=cur();
+  if(!f||wasIdle){ focusEl(nav.querySelector('[aria-current=true]')||tabs()[0]); return; }
+  if(menu.contains(f)){ const L=items(), i=L.indexOf(f);
+    if(k==='ArrowDown') focusEl(L[Math.min(L.length-1,i+1)]);
+    else if(k==='ArrowUp'){ if(i===0){ menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false'); focusEl(gamesBtn); } else focusEl(L[i-1]); }
+    else if(k==='Enter'||k===' '){ f.click(); clearFocus(); }
+    return; }
+  const T=tabs(), i=T.indexOf(f);
+  if(k==='ArrowRight') focusEl(T[Math.min(T.length-1,i+1)]);
+  else if(k==='ArrowLeft') focusEl(T[Math.max(0,i-1)]);
+  else if(k==='ArrowDown'&&f===gamesBtn){ menu.classList.add('open'); gamesBtn.setAttribute('aria-expanded','true'); focusEl(items()[0]); }
+  else if(k==='Enter'||k===' '){ f.click(); if(f===gamesBtn&&menu.classList.contains('open')) focusEl(items()[0]); else clearFocus(); }
+});
+nav.addEventListener('mouseover',e=>{ const b=e.target.closest('button'); if(b) focusEl(b); });
+menu.addEventListener('mouseover',e=>{ const b=e.target.closest('button'); if(b) focusEl(b); });
+nav.addEventListener('mouseleave',clearFocus);
+wake();
 
 renderScores(); renderNames(); renderLog(); renderGuests();
 }
