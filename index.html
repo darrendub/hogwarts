@@ -214,6 +214,8 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .guests{display:grid;gap:8px;margin-top:8px}
 .g{display:grid;grid-template-columns:1fr 72px repeat(4,44px);gap:6px;align-items:center;font-size:26px}
 .g button{all:unset;cursor:pointer;height:40px;border-radius:8px;opacity:.35;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.g.away span{opacity:.45}
+.g .nc{all:unset;cursor:pointer;display:block;font-size:15px;color:#e8b4a8;text-decoration:underline;opacity:1;height:auto;box-shadow:none}
 .g button.hat{opacity:1;font:600 18px 'EB Garamond',serif;text-align:center;color:#2a1a08;background:linear-gradient(180deg,#f6dd8c,#c9952f)}
 .g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
 .g button:focus-visible{outline:3px solid var(--gold2)}
@@ -247,6 +249,7 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
     <h2 class="lumos gold" style="margin-top:28px;font-size:36px">The Sorting</h2>
     <p>Tap Sort while the guest stands at the TV, and the Sorting Hat picks. Or tap a colour to place them by hand.</p>
     <div class="guests" id="guests"></div>
+    <div class="hrow" style="grid-template-columns:1fr auto;margin-top:14px"><span class="nm">Clear the Sorting<small>Empties every house so the Hat starts fresh; points stay</small></span><button class="hb neg" id="clearSort">Clear</button></div>
     <p style="margin-top:22px;font-size:18px">House animal icons by Lorc, Delapouite and contributors at game-icons.net, CC BY 3.0.</p>
   </aside>
   <button id="hostBtn" aria-label="Open the Headmaster's controls"></button>
@@ -288,7 +291,7 @@ function bannerSVG(h){
    <svg x="${W/2-42}" y="54" width="84" height="84" viewBox="0 0 512 512" style="color:${h.light?'#f2c75a':h.acc}">${EMB[h.k]}</svg>
    <rect x="-12" y="0" width="269" height="9" rx="4.5" fill="url(#${id}m)"/><circle cx="-12" cy="4.5" r="9" fill="url(#${id}m)"/><circle cx="257" cy="4.5" r="9" fill="url(#${id}m)"/></svg>`;
 }
-const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Rose','Darren Sr','Jay'];
+const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Rose','Mateo','Darren Sr','Jay'];
 const GAMES={
   sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three goal cups up close, one Snitch cup far away',rules:['Each player gets one throw of the Quaffle.','Land it in any of the three goal cups to score.','Each house ends with one throw at the far Snitch cup.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 150']},
@@ -316,7 +319,8 @@ document.getElementById('houses').innerHTML=HOUSES.map(h=>`
   <div class="plaque" id="pl-${h.k}" style="left:${h.x}px"><b>0</b></div>
   <div class="banner${h.light?' light':''}" style="left:${h.banner.left}px;top:${h.banner.top}px">${bannerSVG(h)}<div class="txt"><h3 class="lumos gold">${h.n}</h3><ul id="bn-${h.k}"></ul></div></div>`).join('');
 
-function renderNames(){ HOUSES.forEach(h=>{ document.getElementById('bn-'+h.k).innerHTML=GUESTS.filter(g=>S.houseOf[g]===h.k).map(g=>`<li>${esc(g)}</li>`).join(''); }); }
+function renderNames(){ HOUSES.forEach(h=>{ // babies get a reveal but stay off the banners (they aren't playing)
+  document.getElementById('bn-'+h.k).innerHTML=GUESTS.filter(g=>S.houseOf[g]===h.k&&!BABIES.includes(g)).map(g=>`<li>${esc(g)}</li>`).join(''); }); }
 
 // ---------- physics hourglasses ----------
 let A=null; const glasses={};
@@ -401,17 +405,20 @@ document.getElementById('cHouse').innerHTML=HOUSES.map(h=>`<option value="${h.k}
 document.getElementById('cAdd').addEventListener('click',()=>{ const v=parseInt(document.getElementById('cAmt').value,10); if(!v) return; award(document.getElementById('cHouse').value,v); document.getElementById('cAmt').value=''; });
 function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); }
 document.getElementById('zero').addEventListener('click',resetAll);
+document.getElementById('clearSort').addEventListener('click',e=>{ const b=e.currentTarget; if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Sure?'; b._t=setTimeout(()=>{ delete b.dataset.sure; b.textContent='Clear'; },4000); return; }
+  clearTimeout(b._t); delete b.dataset.sure; b.textContent='Clear'; clearSorting(); });
 function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
-function renderGuests(){ document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g"><span>${esc(g)}</span>${S.houseOf[g]?'<i></i>':`<button class="hat" data-hat="${esc(g)}" aria-label="Sorting Hat picks ${esc(g)}'s house">Sort</button>`}${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
+function renderGuests(){ const aw=S.away||{}; document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g${aw[g]?' away':''}"><span>${esc(g)}${S.houseOf[g]?'':`<button class="nc" data-nc="${esc(g)}">${aw[g]?'coming after all':'not coming'}</button>`}</span>${S.houseOf[g]||aw[g]?'<i></i>':`<button class="hat" data-hat="${esc(g)}" aria-label="Sorting Hat picks ${esc(g)}'s house">Sort</button>`}${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
 // The Sorting Hat decides live: a random house that keeps the houses even (sizes differ by at most one),
 // puts one expert and one newcomer in each house, and leaves room for maybe-guests only once they're sorted.
-const EXPERTS=['Darren','Ittai','Kendra','Sarah W.'], NEWCOMERS=['Sandra','Gilbert','Gail','Scott'], MAYBE=['Darren Sr','Jay'];
+const EXPERTS=['Darren','Ittai','Kendra','Sarah W.'], NEWCOMERS=['Sandra','Gilbert','Gail','Scott'], MAYBE=['Darren Sr','Jay'], BABIES=['Rose','Mateo']; // babies are sorted for fun: different houses, not counted in team sizes
 function hatOptions(g){
+  if(BABIES.includes(g)) return HOUSES.filter(h=>!BABIES.some(b=>S.houseOf[b]===h.k)).map(h=>({k:h.k,w:1}));
   const ks=HOUSES.map(h=>h.k), grp=x=>EXPERTS.includes(x)?'e':NEWCOMERS.includes(x)?'n':'o';
   const cnt=ks.map(()=>0), has={e:ks.map(()=>0),n:ks.map(()=>0)};
-  GUESTS.forEach(x=>{ const i=ks.indexOf(S.houseOf[x]); if(i<0) return; cnt[i]++; const t=grp(x); if(t!=='o') has[t][i]++; });
+  GUESTS.forEach(x=>{ const i=ks.indexOf(S.houseOf[x]); if(i<0||BABIES.includes(x)) return; cnt[i]++; const t=grp(x); if(t!=='o') has[t][i]++; });
   // everyone still to come (maybes count only once they're sorted; guests marked not coming never count)
-  const rest=GUESTS.filter(x=>x!==g&&!S.houseOf[x]&&!MAYBE.includes(x)&&!(S.away||{})[x]), left={e:0,n:0,o:0}; rest.forEach(x=>left[grp(x)]++);
+  const rest=GUESTS.filter(x=>x!==g&&!S.houseOf[x]&&!MAYBE.includes(x)&&!BABIES.includes(x)&&!(S.away||{})[x]), left={e:0,n:0,o:0}; rest.forEach(x=>left[grp(x)]++);
   const T=cnt.reduce((a,b)=>a+b,0)+1+rest.length, hi=Math.ceil(T/4), nHi=T-4*Math.floor(T/4)||4;
   const memo=new Map();
   const fits=(c,he,hn,le,ln,lo)=>{ if(c.filter(n=>n>hi).length||c.filter(n=>n===hi).length>(T%4?nHi:4)) return false;
@@ -435,7 +442,8 @@ function hatSort(g){ if(!GUESTS.includes(g)||S.houseOf[g]) return; if(S.away&&S.
   let r=Math.random()*o.reduce((a,x)=>a+x.w,0), k=o[o.length-1].k; for(const x of o){ if((r-=x.w)<0){ k=x.k; break; } }
   sortGuest(g,k); }
 function sortGuest(g,hk){ if(!GUESTS.includes(g)) return; S.houseOf[g]=S.houseOf[g]===hk?undefined:hk; save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); }
-document.getElementById('guests').addEventListener('click',e=>{ const t=e.target.closest('[data-hat]'); if(t){ hatSort(t.dataset.hat); return; } const b=e.target.closest('[data-g]'); if(b) sortGuest(b.dataset.g,b.dataset.h); });
+document.getElementById('guests').addEventListener('click',e=>{ const t=e.target.closest('[data-hat]'); if(t){ hatSort(t.dataset.hat); return; }
+  const nc=e.target.closest('[data-nc]'); if(nc){ setAway(nc.dataset.nc,!(S.away||{})[nc.dataset.nc]); renderGuests(); return; } const b=e.target.closest('[data-g]'); if(b) sortGuest(b.dataset.g,b.dataset.h); });
 const toggleHost=()=>host.classList.toggle('on');
 document.getElementById('hostBtn').addEventListener('click',toggleHost);
 
