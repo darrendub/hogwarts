@@ -144,6 +144,8 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .tq{position:relative;width:1560px;height:800px;margin-bottom:110px;padding:46px 70px 40px;color:#2a1a0c;border-radius:6px;display:flex;flex-direction:column;
   background:radial-gradient(ellipse at 50% 40%,#f8edd2 0%,#ecd9ac 60%,#cfae74 100%);box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(120,70,20,.45)}
 .tq .top{display:flex;justify-content:space-between;align-items:center;font:700 30px Cinzel,serif;color:#5b1414}
+.tq .tseal{display:block;height:56px;margin-right:6px}
+.tq .tseal .seal{width:112px;height:112px;margin-top:-28px;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(60,10,5,.45))}
 .tq .badge{padding:8px 22px;border-radius:30px;background:#5b1414;color:#fbeedd;font:700 28px Cinzel,serif}
 .tq .q{font:600 58px/1.2 "EB Garamond",serif;margin:34px 0 28px;text-wrap:balance}
 .tq .opts{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
@@ -507,8 +509,8 @@ function renderTriv(){
     body=`<div class="top"><span>Practice answers</span><span class="badge">Practice · 0</span></div><div class="key">`+PR.map((q,j)=>`<div class="r"><span class="n">P${j+1}</span><div><div class="qq">${esc(q.q)}</div><div class="aa">${esc(q.type==='mc'?L[q.ans]+' · '+q.opts[q.ans]:q.ans)}</div></div><span class="p">0</span></div>`).join('')+
       `</div><div class="q" style="font-size:44px;text-align:center;margin-top:40px">Got it? Now for the real thing…</div>`;
   } else if(st.k==='q'){ const q=QS[st.i], num=st.i+1;
-    const badge=q.type==='wager'?'Final Wager':`${q.cat} · ${q.pts}`;
-    body=`<div class="top"><span>Question ${num} of ${N}</span><span class="badge">${badge}</span></div><div class="q">${esc(q.q)}</div>`+
+    const badge=q.type==='wager'?'<span class="badge">Final Wager</span>':`<span class="tseal">${sealSVG(q.pts)}</span>`; // points as a wax seal; category not shown
+    body=`<div class="top"><span>Question ${num} of ${N}</span>${badge}</div><div class="q">${esc(q.q)}</div>`+
       (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`
                     :`<div class="write">Write your answer on your sheet${q.type==='wager'?' · then double-check your wager':''}</div>`);
   } else if(st.k==='wagerIntro'){
