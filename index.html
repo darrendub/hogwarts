@@ -117,11 +117,9 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .parch .lede{text-align:center;font-style:italic;margin:0 0 26px;font-size:34px;color:#4a2e16}
 .parch ol{margin:0;padding-left:1.3em;font-size:38px;line-height:1.35}
 .parch li{margin:0 0 14px}.parch li::marker{color:#7a1a1a;font-family:Cinzel,serif;font-weight:700}
-.parch .pts{display:flex;justify-content:center;gap:18px 48px;margin-top:24px;padding-top:24px;flex-wrap:wrap;border-top:2px solid rgba(122,26,26,.22)}
-.parch .pt{display:flex;align-items:center;gap:14px}
-.parch .seal{display:grid;place-items:center;width:74px;height:74px;border-radius:48% 52% 50% 46% / 52% 47% 53% 48%;font:700 30px/1 Cinzel,serif;color:#f6dcc8;
-  background:radial-gradient(circle at 38% 32%,#a3302a 0%,#7a1a1a 45%,#4e0c0c 100%);
-  box-shadow:0 3px 6px rgba(60,10,5,.45),inset 0 0 0 5px rgba(60,8,8,.35),inset 0 0 0 7px rgba(200,90,80,.25),inset 2px 3px 4px rgba(255,170,150,.25);text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+.parch .pts{display:flex;justify-content:center;gap:18px 48px;margin-top:16px;padding-top:16px;flex-wrap:wrap;border-top:2px solid rgba(122,26,26,.22)}
+.parch .pt{display:flex;align-items:center;gap:12px}
+.parch .seal{flex:none;width:88px;height:88px;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(60,10,5,.45))}
 .parch .pt i{font:italic 500 32px "EB Garamond",serif;color:#4a2e16}
 .close{all:unset;cursor:pointer;position:absolute;top:18px;right:26px;font:700 30px Cinzel,serif;color:#5b1414;padding:6px 12px;border-radius:8px}
 .close:focus-visible{outline:3px solid #5b1414}
@@ -394,13 +392,39 @@ const triv=document.getElementById('triv'), tq=document.getElementById('tq');
 const rules=document.getElementById('rules'), parch=document.getElementById('parch'), yule=document.getElementById('yule');
 rules.addEventListener('click',e=>{ if(e.target===rules) setView('cup'); });
 menu.innerHTML=MENU.map(([k,n])=>`<button role="menuitem" data-game="${k}" class="lumos">${n}</button>`).join('');
+// wax seal: poured-wax blob edge, pressed ring, debossed number (deterministic per value)
+function sealSVG(n){
+  let seed=0; for(const c of String(n)) seed=seed*31+c.charCodeAt(0); const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const pts=[], N=28, cx=50, cy=50, R=40;
+  const h=[rnd()*6.28,rnd()*6.28,rnd()*6.28], bl=[Math.floor(rnd()*N),Math.floor(rnd()*N)];
+  for(let i=0;i<N;i++){ const a=i/N*Math.PI*2; let r=R+2.2*Math.sin(a*3+h[0])+1.6*Math.sin(a*5+h[1])+1.1*Math.sin(a*7+h[2])+(rnd()-.5)*1.6;
+    if(i===bl[0]) r+=5; if(i===bl[1]) r+=3.5; pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]); }
+  let d=''; for(let i=0;i<N;i++){ const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];
+    if(!i) d+=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; }
+  const id='ws'+n, rot=(rnd()-.5)*24, fs=String(n).length>1?30:36;
+  return `<svg class="seal" viewBox="0 0 100 100" aria-label="${n} points"><defs>
+   <radialGradient id="${id}w" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#b8372d"/><stop offset=".5" stop-color="#8a1d1a"/><stop offset="1" stop-color="#55100e"/></radialGradient>
+   <radialGradient id="${id}c" cx="60%" cy="65%" r="70%"><stop offset="0" stop-color="#9a2620"/><stop offset="1" stop-color="#6e1614"/></radialGradient>
+   <filter id="${id}in" x="-20%" y="-20%" width="140%" height="140%"><feOffset dx="-1.2" dy="-1.6"/><feGaussianBlur stdDeviation="1"/><feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="s"/><feFlood flood-color="#2a0505" flood-opacity=".85"/><feComposite in2="s" operator="in"/><feComposite in2="SourceGraphic" operator="over"/></filter>
+  </defs>
+  <path d="${d}" fill="url(#${id}w)"/>
+  <path d="${d}" fill="none" stroke="#ff9d8a" stroke-opacity=".22" stroke-width="1.2" transform="translate(-.6 -.8)"/>
+  <circle cx="50" cy="50" r="27.5" fill="url(#${id}c)" filter="url(#${id}in)"/>
+  <circle cx="50" cy="50" r="28.6" fill="none" stroke="#e0705f" stroke-opacity=".35" stroke-width="1" transform="translate(.6 .8)"/>
+  <circle cx="50" cy="50" r="23" fill="none" stroke="#4a0b0a" stroke-opacity=".45" stroke-width=".8" stroke-dasharray="1.2 2.2"/>
+  <g transform="rotate(${rot.toFixed(1)} 50 50)" font-family="Cinzel,serif" font-weight="700" font-size="${fs}" text-anchor="middle">
+   <text x="50.8" y="${(50+fs*.36+1).toFixed(1)}" fill="#f0907c" fill-opacity=".8">${n}</text>
+   <text x="49.4" y="${(50+fs*.36-1.2).toFixed(1)}" fill="#2a0505" fill-opacity=".75">${n}</text>
+   <text x="50" y="${(50+fs*.36).toFixed(1)}" fill="#5e1210">${n}</text></g></svg>`;
+}
 function setView(v,game){
   menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
   (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
   rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
   if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
-    ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt"><b class="seal">${n}</b><i>${l}</i></div>`; }).join('')}</div>`:''}
+    ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt">${sealSVG(n)}<i>${l}</i></div>`; }).join('')}</div>`:''}
     ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<p class="lede" style="margin:26px 0 0">The questions are sealed until the party. The Headmaster can unseal them from the Headmaster's Desk.</p>`):''}`;
     const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
     }
