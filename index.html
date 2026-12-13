@@ -403,8 +403,8 @@ function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCo
 document.getElementById('zero').addEventListener('click',resetAll);
 function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
 function renderGuests(){ document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g"><span>${esc(g)}</span>${S.houseOf[g]?'<i></i>':`<button class="hat" data-hat="${esc(g)}" aria-label="Sorting Hat picks ${esc(g)}'s house">Sort</button>`}${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
-// The Sorting Hat decides live: random house, keeping a 4/3/3/3 split and the three experts in different houses.
-const EXPERTS=['Darren','Ittai','Kendra'];
+// The Sorting Hat decides live: random house, keeping a 4/3/3/3 split and the four experts in different houses.
+const EXPERTS=['Darren','Ittai','Kendra','Sarah W.'];
 function hatOptions(g){
   const cnt={}, exp={}; HOUSES.forEach(h=>{cnt[h.k]=0; exp[h.k]=0;});
   GUESTS.forEach(x=>{ const k=S.houseOf[x]; if(k&&cnt[k]!==undefined){ cnt[k]++; if(EXPERTS.includes(x)) exp[k]++; } });
