@@ -212,8 +212,9 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .hb:active{transform:translateY(2px);box-shadow:none}
 .hb:focus-visible{outline:3px solid #fff}
 .guests{display:grid;gap:8px;margin-top:8px}
-.g{display:grid;grid-template-columns:1fr repeat(4,44px);gap:6px;align-items:center;font-size:26px}
+.g{display:grid;grid-template-columns:1fr 72px repeat(4,44px);gap:6px;align-items:center;font-size:26px}
 .g button{all:unset;cursor:pointer;height:40px;border-radius:8px;opacity:.35;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.g button.hat{opacity:1;font:600 18px 'EB Garamond',serif;text-align:center;color:#2a1a08;background:linear-gradient(180deg,#f6dd8c,#c9952f)}
 .g button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 3px #fff}
 .g button:focus-visible{outline:3px solid var(--gold2)}
 .log{font-size:22px;color:#e8dcc0;margin-top:10px}
@@ -244,7 +245,7 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Start the night<small>Sets every house back to 0</small></span><button class="hb neg" id="zero">Reset</button></div>
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Trivia questions<small id="sealNote">Sealed, so nobody sees them early</small></span><button class="hb" id="seal">Unseal</button></div>
     <h2 class="lumos gold" style="margin-top:28px;font-size:36px">The Sorting</h2>
-    <p>Tap a colour to place each guest in a house.</p>
+    <p>Tap Sort while the guest stands at the TV, and the Sorting Hat picks. Or tap a colour to place them by hand.</p>
     <div class="guests" id="guests"></div>
     <p style="margin-top:22px;font-size:18px">House animal icons by Lorc, Delapouite and contributors at game-icons.net, CC BY 3.0.</p>
   </aside>
@@ -401,9 +402,29 @@ document.getElementById('cAdd').addEventListener('click',()=>{ const v=parseInt(
 function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); }
 document.getElementById('zero').addEventListener('click',resetAll);
 function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
-function renderGuests(){ document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g"><span>${esc(g)}</span>${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
+function renderGuests(){ document.getElementById('guests').innerHTML=GUESTS.map(g=>`<div class="g"><span>${esc(g)}</span>${S.houseOf[g]?'<i></i>':`<button class="hat" data-hat="${esc(g)}" aria-label="Sorting Hat picks ${esc(g)}'s house">Sort</button>`}${HOUSES.map(h=>`<button aria-label="${esc(g)} to ${h.n}" aria-pressed="${S.houseOf[g]===h.k}" data-g="${esc(g)}" data-h="${h.k}" style="background:${h.glow}"></button>`).join('')}</div>`).join(''); }
+// The Sorting Hat decides live: random house, keeping a 4/3/3/3 split and the three experts in different houses.
+const EXPERTS=['Darren','Ittai','Kendra'];
+function hatOptions(g){
+  const cnt={}, exp={}; HOUSES.forEach(h=>{cnt[h.k]=0; exp[h.k]=0;});
+  GUESTS.forEach(x=>{ const k=S.houseOf[x]; if(k&&cnt[k]!==undefined){ cnt[k]++; if(EXPERTS.includes(x)) exp[k]++; } });
+  const rest=GUESTS.filter(x=>x!==g&&!S.houseOf[x]);
+  const capOf=c=>{ const four=Object.values(c).filter(n=>n>=4).length; return k=>c[k]<3||(c[k]===3&&four===0); };
+  // can the remaining guests still be placed? experts first, each into a house without one
+  const fits=(c,e,re,rn)=>{ if(re===0){ const cap=capOf(c); let room=0, four=Object.values(c).some(n=>n>=4);
+      HOUSES.forEach(h=>{ room+=Math.max(0,3-c[h.k]); }); if(!four) room+=1; return room>=rn; }
+    const cap=capOf(c); return HOUSES.some(h=>!e[h.k]&&cap(h.k)&&fits({...c,[h.k]:c[h.k]+1},{...e,[h.k]:1},re-1,rn)); };
+  const isExp=EXPERTS.includes(g), re=rest.filter(x=>EXPERTS.includes(x)).length, rn=rest.length-re, cap=capOf(cnt);
+  return HOUSES.filter(h=>cap(h.k)&&!(isExp&&exp[h.k])&&fits({...cnt,[h.k]:cnt[h.k]+1},isExp?{...exp,[h.k]:1}:exp,re,rn))
+    .map(h=>({k:h.k,w:Math.max(1,(cnt[h.k]<3?3:4)-cnt[h.k])}));
+}
+function hatSort(g){ if(!GUESTS.includes(g)||S.houseOf[g]) return; let o=hatOptions(g);
+  if(!o.length){ // hand placements broke the rules: fall back to the smallest houses
+    const n=k=>GUESTS.filter(x=>S.houseOf[x]===k).length, m=Math.min(...HOUSES.map(h=>n(h.k))); o=HOUSES.filter(h=>n(h.k)===m).map(h=>({k:h.k,w:1})); }
+  let r=Math.random()*o.reduce((a,x)=>a+x.w,0), k=o[o.length-1].k; for(const x of o){ if((r-=x.w)<0){ k=x.k; break; } }
+  sortGuest(g,k); }
 function sortGuest(g,hk){ if(!GUESTS.includes(g)) return; S.houseOf[g]=S.houseOf[g]===hk?undefined:hk; save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); }
-document.getElementById('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) sortGuest(b.dataset.g,b.dataset.h); });
+document.getElementById('guests').addEventListener('click',e=>{ const t=e.target.closest('[data-hat]'); if(t){ hatSort(t.dataset.hat); return; } const b=e.target.closest('[data-g]'); if(b) sortGuest(b.dataset.g,b.dataset.h); });
 const toggleHost=()=>host.classList.toggle('on');
 document.getElementById('hostBtn').addEventListener('click',toggleHost);
 
@@ -604,6 +625,7 @@ wake();
     else if(m.t==='reset') resetAll();
     else if(m.t==='seal') setSeal(!!m.open);
     else if(m.t==='sort'&&ok(m.h)) sortGuest(String(m.g),m.h);
+    else if(m.t==='hat') hatSort(String(m.g));
     else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
       const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
       if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
