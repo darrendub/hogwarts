@@ -92,6 +92,9 @@ input{font:700 22px Cinzel,serif;padding:0 12px;border-radius:12px;border:0;back
 .sign button{width:44px;min-height:46px;border-radius:9px;font:700 24px/1 Cinzel,serif;color:#e3d5b8;display:grid;place-items:center}
 .sign button[aria-pressed=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 2px 0 #6e4c1c}
 .sign button#sMinus[aria-pressed=true]{color:#fbe1da;background:linear-gradient(#8a3a2d,#521d14);box-shadow:0 2px 0 #240a05}
+/* reset, quiet at the foot of Points */
+.reset{justify-content:center;margin-top:18px}
+.reset .gb{min-height:44px;font-size:15px;color:#e8b4a8;box-shadow:inset 0 0 0 1px rgba(232,180,168,.35)}
 /* trivia */
 .now{text-align:center;position:sticky;z-index:4;top:calc(env(safe-area-inset-top) + 60px);background:rgba(20,14,9,.96)}
 .nowl{font:700 30px/1.2 Cinzel,serif;color:#fff3cf;margin-top:2px}
@@ -113,10 +116,10 @@ input{font:700 22px Cinzel,serif;padding:0 12px;border-radius:12px;border:0;back
 /* tab bar */
 /* floating liquid-glass tab bar */
 nav{position:fixed;z-index:7;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto;height:var(--tabh);padding:6px;
-  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border-radius:99px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:99px;
   background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.55)}
-nav button{font:400 17px/1 Lumos,serif;white-space:nowrap;color:#d9c9a8;border-radius:99px;display:grid;place-items:center;padding-top:6px;/* Lumos sits high: nudge for optical centre */ text-shadow:0 1px 2px rgba(0,0,0,.5);transition:background .2s,color .2s}
+nav button{font:400 19px/1 Lumos,serif;white-space:nowrap;color:#d9c9a8;border-radius:99px;display:grid;place-items:center;padding-top:6px;/* Lumos sits high: nudge for optical centre */ text-shadow:0 1px 2px rgba(0,0,0,.5);transition:background .2s,color .2s}
 nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2),0 2px 8px rgba(0,0,0,.3)}
 
@@ -141,6 +144,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
       <div class="row"><div class="sign" role="group" aria-label="Add or take away"><button id="sPlus" aria-pressed="true" aria-label="Add points">+</button><button id="sMinus" aria-pressed="false" aria-label="Take points away">−</button></div>
         <input id="cAmt" class="grow" type="number" inputmode="numeric" min="0" placeholder="Points" aria-label="Points"><button class="gb" id="cAdd">Add</button></div>
     </div>
+    <div class="row act reset"><button class="gb ghost" id="reset">Reset all houses to 0</button></div>
   </section>
 
   <section id="tab-sorting" hidden>
@@ -160,18 +164,12 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
     </div>
   </section>
 
-  <section id="tab-night" hidden>
-    <h2 class="lumos gold">The Night</h2>
-    <div class="panel act"><div class="row"><div class="grow"><b>Start the night</b><small>Sets every house back to 0 before guests arrive</small></div><button class="gb red" id="reset">Reset</button></div></div>
-    <div class="panel"><b>If the phone can't connect</b><small>Keep the House Cup open on the laptop. As a last resort, press H on the laptop for the same controls.</small></div>
-  </section>
 </main>
 
 <nav id="tabs" role="tablist" hidden>
   <button role="tab" data-tab="points" aria-selected="true">Points</button>
   <button role="tab" data-tab="sorting" aria-selected="false">Sorting</button>
   <button role="tab" data-tab="trivia" aria-selected="false">Trivia</button>
-  <button role="tab" data-tab="night" aria-selected="false">Night</button>
 </nav>
 <div id="msg" role="status" aria-live="polite"></div>
 
@@ -185,7 +183,7 @@ const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',sec
 const PEER_ID='hogwarts-darrendub-housecup'; // the laptop's House Cup page listens on this name
 
 let T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
-try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){}
+try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia'].includes(tab)) tab='points';
 const statusEl=$('status');
 function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text; document.body.classList.toggle('off',!live); }
 let msgT=null; function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('on'); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove('on'),2200); }
@@ -225,7 +223,7 @@ const long=(x,nq)=>!x?'':x.g==='Practice'?(x.l==='Answers'?'Practice answers':'P
 const vars=h=>`--c:${h.c};--dk:${h.dk};--acc:${h.light?'#1d160b':h.acc}`;
 const med=(h,cls,attrs)=>`<button class="med ${cls||''}" style="${vars(h)}" ${attrs||''}><svg viewBox="0 0 512 512" aria-hidden="true">${h.emb}</svg></button>`;
 function showTab(t){ tab=t; try{ localStorage.setItem('housecup-desk-tab',t); }catch(e){}
-  ['points','sorting','trivia','night'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
+  ['points','sorting','trivia'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   scrollTo(0,0); }
 function build(){
@@ -272,7 +270,7 @@ $('tBack').addEventListener('click',()=>send({t:'triv',d:-1}));
 $('tNext').addEventListener('click',()=>send({t:'triv',d:1}));
 $('tExit').addEventListener('click',()=>send({t:'triv',exit:true}));
 $('trivGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) send({t:'triv',to:+b.dataset.step}); });
-$('reset').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again',()=>send({t:'reset'})));
+$('reset').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again to reset',()=>send({t:'reset'})));
 
 connect();
 }
