@@ -18,7 +18,7 @@
 *{box-sizing:border-box}
 html{background:#0a0806}
 body{margin:0;color:var(--ink);font:500 19px/1.35 "EB Garamond",Georgia,serif;-webkit-tap-highlight-color:transparent;min-height:100vh;
-  padding:calc(env(safe-area-inset-top) + 64px) 14px calc(var(--tabh) + env(safe-area-inset-bottom) + 84px)}
+  padding:calc(env(safe-area-inset-top) + 64px) 14px calc(var(--tabh) + env(safe-area-inset-bottom) + 24px)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,16,40,.78) 0%,rgba(10,8,6,.9) 45%,rgba(8,6,4,.96) 100%),url(img/stone_wall.jpg) center/cover}
 main{max-width:520px;margin:0 auto}
 .gold{background:linear-gradient(180deg,var(--gold1) 0%,#f3cf74 35%,var(--gold2) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,.7))}
@@ -27,11 +27,15 @@ button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;touch-ac
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 
-/* floating liquid-glass status chip */
-#status{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);
+/* floating liquid-glass chips: status (top center), undo (top right) */
+#status,#undo{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 10px);
   font:600 15px "EB Garamond",serif;color:#fff7e6;white-space:nowrap;padding:8px 16px 8px 14px;border-radius:99px;
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+#status{left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;min-height:40px}
+#undo{right:calc(env(safe-area-inset-right) + 12px);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#undo svg{width:16px;height:16px}
+#undo:active{transform:scale(.95)}
 #status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#c0573f;vertical-align:1px}
 #status.live::before{background:#4fd17a;box-shadow:0 0 8px #4fd17a}
 body.off .act{opacity:.4;pointer-events:none}
@@ -77,12 +81,6 @@ h2 small{font:600 15px "EB Garamond",serif;color:var(--muted);-webkit-text-fill-
 .pick[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 3px #fff3cf}
 input{font:700 22px Cinzel,serif;padding:0 12px;border-radius:12px;border:0;background:#fbf3df;color:#2a1a0c;min-height:52px;width:100%}
 
-/* undo bar above the tabs */
-#undoBar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 10px);z-index:6;max-width:520px;margin:0 auto;
-  display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(24,17,10,.96);box-shadow:0 6px 20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(233,196,106,.3)}
-#undoBar .log{flex:1;min-width:0;font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#undoBar .log b{font:700 16px Cinzel,serif;color:#fff3cf}
-#undoBar .gb{min-height:44px;padding:0 16px;font-size:16px}
 
 /* sorting */
 .guest{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:14px;margin-bottom:8px;background:rgba(20,14,9,.78);box-shadow:inset 0 0 0 1px rgba(233,196,106,.18)}
@@ -109,6 +107,7 @@ nav button[aria-selected=true]::before{background:#f3d58c;box-shadow:0 0 8px #f3
 </head>
 <body class="off">
 <span id="status" role="status">Looking for the TV…</span>
+<button id="undo" class="act" hidden aria-label="Undo last points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
 <main>
   <p id="hint" hidden>Open the House Cup on the laptop. This page connects to it by itself.</p>
 
@@ -135,7 +134,6 @@ nav button[aria-selected=true]::before{background:#f3d58c;box-shadow:0 0 8px #f3
   </section>
 </main>
 
-<div id="undoBar" class="act" hidden><div class="log" id="log"></div><button class="gb red" id="undo">Undo</button></div>
 <nav id="tabs" role="tablist" hidden>
   <button role="tab" data-tab="points" aria-selected="true">Points</button>
   <button role="tab" data-tab="sorting" aria-selected="false">Sorting</button>
@@ -194,7 +192,7 @@ const med=(h,cls,attrs)=>`<button class="med ${cls||''}" style="${vars(h)}" ${at
 function showTab(t){ tab=t; try{ localStorage.setItem('housecup-desk-tab',t); }catch(e){}
   ['points','sorting','night'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  $('undoBar').hidden=t!=='points'; scrollTo(0,0); }
+  scrollTo(0,0); }
 function build(){
   built=true; $('hint').hidden=true; $('tabs').hidden=false;
   $('houses').innerHTML=H.map(h=>`<div class="house${h.light?' light':''}" id="hc-${h.k}" style="${vars(h)}"><div class="top">
@@ -207,8 +205,7 @@ function build(){
 function render(){
   if(!built) build();
   H.forEach(h=>{ const el=$('sc-'+h.k), v=String(S.scores[h.k]||0); if(el.textContent!==v){ el.textContent=v; const c=$('hc-'+h.k); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
-  $('log').innerHTML=S.log.length?'Last: <b>'+esc(S.log[0])+'</b>'+(S.log[1]?' · '+esc(S.log[1]):''):'No points yet';
-  $('undo').style.visibility=S.canUndo?'':'hidden';
+  $('undo').hidden=!S.canUndo;
   const placed=G.filter(g=>S.houseOf[g]).length; $('sortCount').textContent=`${placed} of ${G.length} placed`;
   $('guests').innerHTML=G.map(g=>{ const hk=S.houseOf[g], hh=H.find(h=>h.k===hk);
     return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span><small>${hh?esc(hh.n):'&nbsp;'}</small></div>
