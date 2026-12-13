@@ -208,8 +208,16 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .hrow .nm{font:700 26px Cinzel,serif}
 .hrow .nm small{display:block;font:500 22px "EB Garamond",serif;color:#e8dcc0}
 .hb{all:unset;cursor:pointer;text-align:center;min-width:64px;padding:12px 8px;border-radius:10px;font:700 22px Cinzel,serif;color:#2a1a0c;background:linear-gradient(#f3d58c,#c28d3e);box-shadow:0 3px 0 #6e4c1c}
+.sign{display:inline-flex;gap:4px}.sign .hb{min-width:52px;padding:12px 6px;font-size:26px;line-height:22px;opacity:.4}.sign .hb[aria-pressed=true]{opacity:1}
+.hchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:4px 0 12px}
+.hchips .tg{grid-column:1/-1;font:600 20px "EB Garamond",serif;color:#e8dcc0;margin-top:6px}
+.hchips button,.hscr button{all:unset;cursor:pointer;text-align:center;padding:10px 6px;border-radius:10px;font:700 20px Cinzel,serif;color:#f3d58c;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(243,213,140,.35)}
+.hchips button.wide{grid-column:span 2}
+.hchips button[aria-current=true],.hscr button[aria-current=true]{color:#2a1a0c;background:linear-gradient(#f3d58c,#c28d3e);box-shadow:0 3px 0 #6e4c1c}
+.hscr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hb.neg{background:linear-gradient(#7a3328,#4a1a12);color:#f8d9d2;box-shadow:0 3px 0 #240a05}
 .hb:active{transform:translateY(2px);box-shadow:none}
+.hb:disabled{opacity:.35;pointer-events:none}
 .hb:focus-visible{outline:3px solid #fff}
 .guests{display:grid;gap:8px;margin-top:8px}
 .g{display:grid;grid-template-columns:1fr 72px repeat(4,44px);gap:6px;align-items:center;font-size:26px}
@@ -239,11 +247,19 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
     <div class="hrow" style="grid-template-columns:1fr 150px 120px"><span class="nm">Add any amount<small>Trivia totals, bonuses</small></span>
       <select id="cHouse" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px"></select>
       <input id="cAmt" type="number" inputmode="numeric" placeholder="pts" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px;width:100%"></div>
-    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm"></span><button class="hb" id="cAdd">Add points</button></div>
+    <div class="hrow" style="grid-template-columns:1fr auto auto;border-top:0;padding-top:0"><span class="nm"></span><span class="sign" role="group" aria-label="Add or take away"><button class="hb" id="cPlus" aria-pressed="true" aria-label="Add points">+</button><button class="hb" id="cMinus" aria-pressed="false" aria-label="Take points away">−</button></span><button class="hb" id="cAdd">Add points</button></div>
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Undo last</span><button class="hb neg" id="undo">Undo</button></div>
     <div class="log" id="log"></div>
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Start the night<small>Sets every house back to 0</small></span><button class="hb neg" id="zero">Reset</button></div>
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Trivia questions<small id="sealNote">Sealed, so nobody sees them early</small></span><button class="hb" id="seal">Unseal</button></div>
+    <div id="hTriv" hidden>
+      <div class="hrow" style="grid-template-columns:1fr auto auto"><span class="nm">On the TV now<small id="hTrivNow"></small></span><button class="hb" id="hBack">‹ Back</button><button class="hb" id="hNext">Next ›</button></div>
+      <div class="hchips" id="hTrivGrid"></div>
+      <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm"></span><button class="hb" id="hExit">Back to House Cup</button></div>
+    </div>
+    <h2 class="lumos gold" style="margin-top:28px;font-size:36px">On the TV</h2>
+    <p>Pick what the TV shows.</p>
+    <div class="hscr" id="hScr"></div>
     <h2 class="lumos gold" style="margin-top:28px;font-size:36px">The Sorting</h2>
     <p>Tap Sort while the guest stands at the TV, and the Sorting Hat picks. Or tap a colour to place them by hand.</p>
     <div class="guests" id="guests"></div>
@@ -398,7 +414,9 @@ sealBtn.addEventListener('click',()=>{ if(!S.trivOpen && !sealBtn.dataset.sure){
   setSeal(!S.trivOpen); });
 renderSeal();
 document.getElementById('cHouse').innerHTML=HOUSES.map(h=>`<option value="${h.k}">${h.n}</option>`).join('');
-document.getElementById('cAdd').addEventListener('click',()=>{ const v=parseInt(document.getElementById('cAmt').value,10); if(!v) return; award(document.getElementById('cHouse').value,v); document.getElementById('cAmt').value=''; });
+let cNeg=false; const cSign=n=>{ cNeg=n; document.getElementById('cPlus').setAttribute('aria-pressed',!n); document.getElementById('cMinus').setAttribute('aria-pressed',n); document.getElementById('cAdd').textContent=n?'Take points':'Add points'; };
+document.getElementById('cPlus').addEventListener('click',()=>cSign(false)); document.getElementById('cMinus').addEventListener('click',()=>cSign(true));
+document.getElementById('cAdd').addEventListener('click',()=>{ const v=Math.abs(parseInt(document.getElementById('cAmt').value,10)); if(!v) return; award(document.getElementById('cHouse').value,cNeg?-v:v); document.getElementById('cAmt').value=''; cSign(false); });
 function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); }
 document.getElementById('zero').addEventListener('click',resetAll);
 function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
@@ -629,7 +647,19 @@ wake();
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
     full?{trivSteps:STEP_LABELS,games:MENU.map(([k])=>({k,t:GAMES[k].t})),houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
-  onSave=()=>conns.forEach(c=>send(c));
+  // laptop desk: trivia remote and TV switcher, same as the phone (step labels only, never question text)
+  const nq=STEP_LABELS.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
+  const longL=x=>!x?'':x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
+  function renderDesk(){ const on=triv.classList.contains('on');
+    document.getElementById('hTriv').hidden=!S.trivOpen;
+    if(S.trivOpen){ document.getElementById('hTrivNow').textContent=on?longL(STEP_LABELS[ts]):'House Cup';
+      document.getElementById('hBack').disabled=ts<=0; document.getElementById('hNext').disabled=ts>=STEPS.length-1;
+      document.getElementById('hTrivGrid').innerHTML=['Questions','Marking'].filter(g=>STEP_LABELS.some(x=>x.g===g)).map(g=>`<span class="tg">${g}</span>`+STEP_LABELS.map((x,i)=>x.g!==g?'':
+        `<button class="${/^\d+$/.test(x.l)?'':'wide'}" data-step="${i}" aria-current="${on&&i===ts}">${x.l}</button>`).join('')).join(''); }
+    const cur=(v,g)=>curView===v&&(!g||curGame===g);
+    document.getElementById('hScr').innerHTML=`<button data-view="cup" aria-current="${cur('cup')}">House Cup</button>`+MENU.map(([k])=>`<button data-view="games" data-game="${k}" aria-current="${cur('games',k)}">${GAMES[k].t}</button>`).join('')+
+      (S.trivOpen?`<button data-view="trivia" aria-current="${cur('trivia')}">Trivia questions</button>`:'')+`<button data-view="yule" aria-current="${cur('yule')}">Yule Log</button>`; }
+  onSave=()=>{ conns.forEach(c=>send(c)); renderDesk(); };
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
     if(m.t==='award'&&ok(m.k)&&Number.isFinite(+m.d)&&+m.d!==0) award(m.k,Math.round(+m.d));
     else if(m.t==='undo') undo();
@@ -647,6 +677,12 @@ wake();
       else if(m.v==='games'&&Object.prototype.hasOwnProperty.call(GAMES,m.game)){ host.classList.remove('on'); setView('games',m.game); }
       else if(m.v==='trivia'&&S.trivOpen){ host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='ping'){} }
+  document.getElementById('hBack').addEventListener('click',()=>apply({t:'triv',d:-1}));
+  document.getElementById('hNext').addEventListener('click',()=>apply({t:'triv',d:1}));
+  document.getElementById('hExit').addEventListener('click',()=>apply({t:'triv',exit:1}));
+  document.getElementById('hTrivGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) apply({t:'triv',to:+b.dataset.step}); });
+  document.getElementById('hScr').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) apply({t:'view',v:b.dataset.view,game:b.dataset.game}); });
+  renderDesk();
   function later(){ clearTimeout(retry); retry=setTimeout(start,5000); }
   function start(){
     if(!window.Peer) return setStatus();
