@@ -14,11 +14,11 @@
 /* Phone remote for the House Cup TV. It keeps no scores of its own: every tap goes to the laptop, which saves and sends back the result.
    Look: the TV's candlelit stone hall, house-coloured cards with the animal medallions, beveled gold. Three tabs at thumb height. */
 @font-face{font-family:Lumos;src:url(fonts/lumos.woff2) format("woff2");font-display:block}
-:root{color-scheme:dark;--gold1:#fff1b8;--gold2:#e2a43a;--gold3:#8a5a12;--ink:#fbf3df;--muted:#e3d5b8;--tabh:68px}
+:root{color-scheme:dark;--gold1:#fff1b8;--gold2:#e2a43a;--gold3:#8a5a12;--ink:#fbf3df;--muted:#e3d5b8;--tabh:60px}
 *{box-sizing:border-box}
 html{background:#0a0806}
 body{margin:0;color:var(--ink);font:500 19px/1.35 "EB Garamond",Georgia,serif;-webkit-tap-highlight-color:transparent;min-height:100vh;
-  padding:0 14px calc(var(--tabh) + env(safe-area-inset-bottom) + 84px)}
+  padding:calc(env(safe-area-inset-top) + 64px) 14px calc(var(--tabh) + env(safe-area-inset-bottom) + 36px)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,16,40,.78) 0%,rgba(10,8,6,.9) 45%,rgba(8,6,4,.96) 100%),url(img/stone_wall.jpg) center/cover}
 main{max-width:520px;margin:0 auto}
 .gold{background:linear-gradient(180deg,var(--gold1) 0%,#f3cf74 35%,var(--gold2) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 1px rgba(0,0,0,.7))}
@@ -27,15 +27,25 @@ button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;touch-ac
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 
-header{position:sticky;top:0;z-index:5;margin:0 -14px;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;justify-content:space-between;
-  background:linear-gradient(rgba(9,14,32,.96) 70%,rgba(9,14,32,0))}
-h1{margin:0;font-size:26px;line-height:1;white-space:nowrap}
-#status{font:600 15px "EB Garamond",serif;color:var(--muted);white-space:nowrap;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.35)}
+/* floating liquid-glass chips: status (top center), undo (top right) */
+#status,#undo{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 10px);
+  font:600 15px "EB Garamond",serif;color:#fff7e6;white-space:nowrap;padding:8px 16px 8px 14px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+#status{left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;min-height:40px}
+#avatar{position:fixed;z-index:8;top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 12px);width:44px;height:44px;padding:3px;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.45)}
+#avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#undo{right:calc(env(safe-area-inset-right) + 12px);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#undo svg{width:16px;height:16px}
+#undo:active{transform:scale(.95)}
+#undo:disabled{opacity:.45;pointer-events:none}
 #status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#c0573f;vertical-align:1px}
 #status.live::before{background:#4fd17a;box-shadow:0 0 8px #4fd17a}
 body.off .act{opacity:.4;pointer-events:none}
 
-h2{margin:18px 2px 10px;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}
+h2{margin:4px 2px 10px;font-size:24px;display:flex;justify-content:space-between;align-items:baseline}
 h2 small{font:600 15px "EB Garamond",serif;color:var(--muted);-webkit-text-fill-color:var(--muted)}
 .lede{color:var(--muted);font-size:17px;margin:-4px 2px 12px}
 
@@ -71,18 +81,62 @@ h2 small{font:600 15px "EB Garamond",serif;color:var(--muted);-webkit-text-fill-
 .gb{min-height:52px;padding:0 18px;border-radius:12px;font:700 18px Cinzel,serif;color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 3px 0 #6e4c1c;display:inline-grid;place-items:center}
 .gb.red{background:linear-gradient(#8a3a2d,#521d14);color:#fbe1da;box-shadow:0 3px 0 #240a05}
 .gb:active{transform:translateY(2px);box-shadow:none}
+.gb:disabled{opacity:.35;pointer-events:none}
 .picks{display:flex;gap:10px;margin:10px 0}
 .pick{width:52px;height:52px;opacity:.45}
 .pick[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 3px #fff3cf}
-input{font:700 22px Cinzel,serif;padding:0 12px;border-radius:12px;border:0;background:#fbf3df;color:#2a1a0c;min-height:52px;width:100%}
+input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0;background:#fbf3df;color:#2a1a0c;min-height:52px;width:100%;text-align:left;display:flex;align-items:center}
+.amt.empty{color:#9a8a70}
+/* popover glass keypad */
+#padBg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35)}
+#pad{position:fixed;z-index:21;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:420px;margin:0 auto;padding:14px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 20px 50px rgba(0,0,0,.6);animation:padIn .22s ease-out}
+@keyframes padIn{from{transform:translateY(30px);opacity:0}}
+.pd{display:flex;align-items:center;gap:12px;padding:4px 8px 12px}
+.pd .med{width:44px;height:44px}
+#padVal{flex:1;text-align:right;font:700 44px/1 Cinzel,serif;color:#fff3cf;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{min-height:60px;border-radius:16px;font:700 26px Cinzel,serif;color:#fff7e6;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.1);display:grid;place-items:center}
+.keys button:active{background:rgba(255,255,255,.26)}
+.keys .ok{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 3px 0 #6e4c1c;font-size:20px}
+.keys .ok.neg{color:#fbe1da;background:linear-gradient(#8a3a2d,#521d14);box-shadow:0 3px 0 #240a05}
 
-/* undo bar above the tabs */
-#undoBar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 10px);z-index:6;max-width:520px;margin:0 auto;
-  display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(24,17,10,.96);box-shadow:0 6px 20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(233,196,106,.3)}
-#undoBar .log{flex:1;min-width:0;font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#undoBar .log b{font:700 16px Cinzel,serif;color:#fff3cf}
-#undoBar .gb{min-height:44px;padding:0 16px;font-size:16px}
 
+/* +/- toggle */
+.sign{display:flex;flex:none;padding:3px;border-radius:12px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(233,196,106,.3)}
+.sign button{width:44px;min-height:46px;border-radius:9px;font:700 24px/1 Cinzel,serif;color:#e3d5b8;display:grid;place-items:center}
+.sign button[aria-pressed=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 2px 0 #6e4c1c}
+.sign button#sMinus[aria-pressed=true]{color:#fbe1da;background:linear-gradient(#8a3a2d,#521d14);box-shadow:0 2px 0 #240a05}
+/* reset, quiet at the foot of Points */
+.reset{justify-content:center;margin-top:18px}
+.reset .gb{min-height:44px;font-size:15px;color:#e8b4a8;box-shadow:inset 0 0 0 1px rgba(232,180,168,.35)}
+/* link sheet */
+#status{cursor:pointer}
+#link{position:fixed;z-index:21;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);max-width:420px;margin:0 auto;padding:16px;border-radius:24px;display:grid;gap:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(24,17,11,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 20px 50px rgba(0,0,0,.6);animation:padIn .2s ease-out}
+#link .lt{font:700 20px Cinzel,serif;color:#fff3cf}
+#link p{margin:0;color:#fff7e6;font-size:17px}
+#link small{color:#e3d5b8;font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:14px;background:rgba(0,0,0,.35)}
+.seg button{min-height:44px;border-radius:11px;font:700 16px Cinzel,serif;color:#e3d5b8;display:grid;place-items:center}
+.seg button[aria-pressed=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442)}
+/* trivia */
+.now{text-align:center;position:sticky;z-index:4;top:calc(env(safe-area-inset-top) + 60px);background:rgba(20,14,9,.96)}
+.nowl{font:700 30px/1.2 Cinzel,serif;color:#fff3cf;margin-top:2px}
+.gb.ghost{background:rgba(255,255,255,.08);color:#f3d58c;box-shadow:inset 0 0 0 1px rgba(233,196,106,.4)}
+.tg{margin:14px 2px 6px;font:600 15px "EB Garamond",serif;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.chip{min-height:48px;border-radius:12px;font:700 17px Cinzel,serif;color:#f3d58c;background:rgba(20,14,9,.82);box-shadow:inset 0 0 0 1px rgba(233,196,106,.3);padding:0 4px;white-space:nowrap}
+.chip.wide{grid-column:span 2}
+/* TV screens */
+.scr{display:grid;gap:10px}
+.scr button{min-height:60px;border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font:700 19px Cinzel,serif;color:#f3d58c;background:rgba(20,14,9,.82);box-shadow:inset 0 0 0 1px rgba(233,196,106,.3);text-align:left}
+.scr button i{font:italic 15px 'EB Garamond',serif;color:#e3d5b8}
+.scr button[aria-current=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 3px 0 #6e4c1c}
+.scr button[aria-current=true] i{color:#4a3315}
+.chip[aria-current=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 2px 0 #6e4c1c}
 /* sorting */
 .guest{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:14px;margin-bottom:8px;background:rgba(20,14,9,.78);box-shadow:inset 0 0 0 1px rgba(233,196,106,.18)}
 .guest.done{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 55%,#140e09) 0%,rgba(20,14,9,.85) 70%)}
@@ -93,12 +147,14 @@ input{font:700 22px Cinzel,serif;padding:0 12px;border-radius:12px;border:0;back
 .guest .med[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 3px #fff3cf}
 
 /* tab bar */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(3,1fr);height:calc(var(--tabh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
-  background:rgba(9,8,7,.97);box-shadow:0 -1px 0 rgba(233,196,106,.3)}
-nav button{font:400 19px Lumos,serif;color:#a89676;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-nav button::before{content:"";width:6px;height:6px;border-radius:50%;background:transparent}
-nav button[aria-selected=true]{color:#f3d58c}
-nav button[aria-selected=true]::before{background:#f3d58c;box-shadow:0 0 8px #f3d58c}
+/* floating liquid-glass tab bar */
+nav{position:fixed;z-index:7;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto;height:var(--tabh);padding:6px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.55)}
+nav button{font:400 19px/1 Lumos,serif;white-space:nowrap;color:#d9c9a8;border-radius:99px;display:grid;place-items:center;padding-top:6px;/* Lumos sits high: nudge for optical centre */ text-shadow:0 1px 2px rgba(0,0,0,.5);transition:background .2s,color .2s}
+nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2),0 2px 8px rgba(0,0,0,.3)}
 
 #hint{color:var(--muted);margin-top:40px;text-align:center}
 #msg{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 64px);z-index:9;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;
@@ -107,17 +163,21 @@ nav button[aria-selected=true]::before{background:#f3d58c;box-shadow:0 0 8px #f3
 </style>
 </head>
 <body class="off">
-<header><h1 class="lumos gold">Headmaster's Desk</h1><span id="status">Looking for the TV…</span></header>
+<span id="avatar"><img src="img/headmaster.webp" alt="The Headmaster"></span>
+<button id="status" aria-haspopup="dialog">Looking for the TV…</button>
+<button id="undo" class="act" aria-label="Undo last points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
 <main>
   <p id="hint" hidden>Open the House Cup on the laptop. This page connects to it by itself.</p>
 
   <section id="tab-points" hidden>
     <div id="houses"></div>
     <div class="panel act">
-      <b>Add any amount</b><small>Trivia totals and bonuses. Use a minus sign to take points away.</small>
+      <b>Add any amount</b>
       <div class="picks" id="picks"></div>
-      <div class="row"><input id="cAmt" class="grow" type="number" inputmode="numeric" placeholder="Points" aria-label="Points"><button class="gb" id="cAdd">Add</button></div>
+      <div class="row"><div class="sign" role="group" aria-label="Add or take away"><button id="sPlus" aria-pressed="true" aria-label="Add points">+</button><button id="sMinus" aria-pressed="false" aria-label="Take points away">−</button></div>
+        <button id="cAmt" class="grow amt" aria-haspopup="dialog" aria-label="Points">Points</button><button class="gb" id="cAdd">Add</button></div>
     </div>
+    <div class="row act reset"><button class="gb ghost" id="reset">Reset all houses to 0</button></div>
   </section>
 
   <section id="tab-sorting" hidden>
@@ -126,20 +186,45 @@ nav button[aria-selected=true]::before{background:#f3d58c;box-shadow:0 0 8px #f3
     <div id="guests"></div>
   </section>
 
-  <section id="tab-night" hidden>
-    <h2 class="lumos gold">The Night</h2>
-    <div class="panel act"><div class="row"><div class="grow"><b>Trivia questions</b><small id="sealNote"></small></div><button class="gb" id="seal">Unseal</button></div></div>
-    <div class="panel act"><div class="row"><div class="grow"><b>Start the night</b><small>Sets every house back to 0 before guests arrive</small></div><button class="gb red" id="reset">Reset</button></div></div>
-    <div class="panel"><b>If the phone can't connect</b><small>Keep the House Cup open on the laptop. As a last resort, press H on the laptop for the same controls.</small></div>
+  <section id="tab-trivia" hidden>
+    <h2 class="lumos gold">Wizarding Trivia <small id="trivWhere"></small></h2>
+    <div id="trivSealed" class="panel act"><div class="row"><div class="grow"><b>Sealed</b><small>Nobody sees the questions until you unseal them.</small></div><button class="gb" id="seal">Unseal</button></div></div>
+    <div id="trivCtl" hidden>
+      <div class="panel act now"><small>On the TV now</small><div id="trivNow" class="nowl"></div>
+        <div class="row" style="margin-top:12px"><button class="gb grow" id="tBack">‹ Back</button><button class="gb grow" id="tNext">Next ›</button></div></div>
+      <div class="act" id="trivGrid"></div>
+      <div class="row act" style="margin-top:6px"><button class="gb ghost grow" id="tExit">Back to House Cup</button><button class="gb ghost" id="reseal">Seal</button></div>
+    </div>
   </section>
+
+  <section id="tab-tv" hidden>
+    <h2 class="lumos gold">On the TV</h2>
+    <p class="lede">Tap to put it on the TV. Rules stay up until you pick something else.</p>
+    <div class="tg">Scores</div><div class="scr act" id="scrMain"></div>
+    <div class="tg">Rules</div><div class="scr act" id="scrRules"></div>
+    <div class="tg">Ambience</div><div class="scr act" id="scrYule"></div>
+  </section>
+
 </main>
 
-<div id="undoBar" class="act" hidden><div class="log" id="log"></div><button class="gb red" id="undo">Undo</button></div>
 <nav id="tabs" role="tablist" hidden>
   <button role="tab" data-tab="points" aria-selected="true">Points</button>
   <button role="tab" data-tab="sorting" aria-selected="false">Sorting</button>
-  <button role="tab" data-tab="night" aria-selected="false">The Night</button>
+  <button role="tab" data-tab="trivia" aria-selected="false">Trivia</button>
+  <button role="tab" data-tab="tv" aria-selected="false">TV</button>
 </nav>
+<div id="padBg" hidden></div>
+<div id="pad" role="dialog" aria-label="Enter points" hidden>
+  <div class="pd"><span class="med" id="padMed" aria-hidden="true"></span><span id="padVal">0</span></div>
+  <div class="keys"><button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="del" aria-label="Delete">⌫</button><button data-key="0">0</button><button data-key="ok" id="padOk" class="ok">Add</button></div>
+</div>
+<div id="link" role="dialog" aria-label="Link to the TV" hidden>
+  <b class="lt">Link to the TV</b>
+  <div class="seg" role="group" aria-label="Which TV"><button data-mode="party">Party TV</button><button data-mode="demo">Demo TV</button></div>
+  <p id="linkNote"></p>
+  <button class="gb grow" id="relink">Reconnect now</button>
+  <small>Still stuck? Reload the House Cup page on the laptop, and close any other House Cup tabs.</small>
+</div>
 <div id="msg" role="status" aria-live="polite"></div>
 
 <script src="lib/peerjs.min.js"></script>
@@ -149,12 +234,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
 const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
-const PEER_ID='hogwarts-darrendub-housecup'; // the laptop's House Cup page listens on this name
+// which TV to link to: the party TV, or the demo TV (index.html?demo). ?demo in this page's address picks the demo; otherwise the last choice is kept.
+let mode='party'; try{ mode=/[?&]demo\b/.test(location.search)?'demo':(localStorage.getItem('housecup-desk-mode')||'party'); }catch(e){}
+const peerId=()=>'hogwarts-darrendub-housecup'+(mode==='demo'?'-demo':''); // the laptop's House Cup page listens on this name
 
-let S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
-try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){}
+let stale=false, GM=[], T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
+try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia','tv'].includes(tab)) tab='points';
 const statusEl=$('status');
-function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text; document.body.classList.toggle('off',!live); }
+function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text+(live&&statusEl.dataset.demo?' · demo':''); document.body.classList.toggle('off',!live); }
 let msgT=null; function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('on'); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove('on'),2200); }
 function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e){} } toast('Not connected to the TV yet'); return false; }
 
@@ -162,10 +249,10 @@ function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e)
 function later(ms){ clearTimeout(retry); retry=setTimeout(connect,ms||3000); }
 function dial(){
   if(conn){ try{ conn.close(); }catch(e){} conn=null; }
-  const c=peer.connect(PEER_ID,{reliable:true}); conn=c;
+  const c=peer.connect(peerId(),{reliable:true}); conn=c;
   c.on('open',()=>{ if(conn!==c) return; lastSeen=Date.now(); setStatus(true,'TV connected'); if(!H) try{ c.send({t:'hello'}); }catch(e){} });
   c.on('data',m=>{ if(conn!==c||!m||m.t!=='state') return; lastSeen=Date.now();
-    if(m.houses){ H=m.houses; G=m.guests; } S=m; if(H) render(); if(!statusEl.classList.contains('live')) setStatus(true,'TV connected'); });
+    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; GM=m.games||[]; stale=!m.trivSteps||!m.games; } S=m; statusEl.dataset.demo=m.demo?'1':''; if(H) render(); setStatus(true,stale?'TV page needs a reload':'TV connected'); });
   c.on('close',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
   c.on('error',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
 }
@@ -185,15 +272,23 @@ function connect(){
 }
 // heartbeat: ask for the score every 4s; if the TV goes quiet, dial again
 setInterval(()=>{ if(conn&&conn.open){ try{ conn.send({t:'ping'}); }catch(e){} if(Date.now()-lastSeen>10000){ setStatus(false,'Reconnecting…'); try{ conn.close(); }catch(e){} conn=null; connect(); } } },4000);
+function relink(){ clearTimeout(retry); try{ if(conn) conn.close(); }catch(e){} conn=null; try{ if(peer) peer.destroy(); }catch(e){} peer=null; H=null; stale=false; setStatus(false,'Reconnecting…'); connect(); }
+function showLink(){ $('link').querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  $('linkNote').textContent=(conn&&conn.open)?(stale?'Linked, but the laptop page is an older version. Reload it on the laptop.':`Linked to the ${mode==='demo'?'demo':'party'} TV.`):`Looking for the ${mode==='demo'?'demo':'party'} TV…`; }
+$('status').addEventListener('click',()=>{ const l=$('link'); l.hidden=!l.hidden; $('padBg').hidden=l.hidden; if(!l.hidden) showLink(); });
+$('padBg').addEventListener('click',()=>{ $('link').hidden=true; });
+$('link').addEventListener('click',e=>{ const b=e.target.closest('[data-mode]'); if(!b) return; mode=b.dataset.mode; try{ localStorage.setItem('housecup-desk-mode',mode); }catch(_){} showLink(); relink(); setTimeout(showLink,1500); });
+$('relink').addEventListener('click',()=>{ relink(); $('linkNote').textContent='Reconnecting…'; setTimeout(showLink,2000); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(conn&&conn.open)) connect(); });
 
 // ---------- screens ----------
+const long=(x,nq)=>!x?'':x.g==='Practice'?(x.l==='Answers'?'Practice answers':'Practice '+x.l.slice(1)):x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
 const vars=h=>`--c:${h.c};--dk:${h.dk};--acc:${h.light?'#1d160b':h.acc}`;
 const med=(h,cls,attrs)=>`<button class="med ${cls||''}" style="${vars(h)}" ${attrs||''}><svg viewBox="0 0 512 512" aria-hidden="true">${h.emb}</svg></button>`;
 function showTab(t){ tab=t; try{ localStorage.setItem('housecup-desk-tab',t); }catch(e){}
-  ['points','sorting','night'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
+  ['points','sorting','trivia','tv'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  $('undoBar').hidden=t!=='points'; scrollTo(0,0); }
+  scrollTo(0,0); }
 function build(){
   built=true; $('hint').hidden=true; $('tabs').hidden=false;
   $('houses').innerHTML=H.map(h=>`<div class="house${h.light?' light':''}" id="hc-${h.k}" style="${vars(h)}"><div class="top">
@@ -206,27 +301,53 @@ function build(){
 function render(){
   if(!built) build();
   H.forEach(h=>{ const el=$('sc-'+h.k), v=String(S.scores[h.k]||0); if(el.textContent!==v){ el.textContent=v; const c=$('hc-'+h.k); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
-  $('log').innerHTML=S.log.length?'Last: <b>'+esc(S.log[0])+'</b>'+(S.log[1]?' · '+esc(S.log[1]):''):'No points yet';
-  $('undo').style.visibility=S.canUndo?'':'hidden';
+  $("undo").disabled=!S.canUndo;
   const placed=G.filter(g=>S.houseOf[g]).length; $('sortCount').textContent=`${placed} of ${G.length} placed`;
   $('guests').innerHTML=G.map(g=>{ const hk=S.houseOf[g], hh=H.find(h=>h.k===hk);
     return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span><small>${hh?esc(hh.n):'&nbsp;'}</small></div>
       <div class="row act" style="gap:6px">${H.map(h=>med(h,'',`data-g="${esc(g)}" data-h="${h.k}" aria-label="${esc(g)} to ${esc(h.n)}" aria-pressed="${hk===h.k}"`)).join('')}</div></div>`; }).join('');
-  const sb=$('seal'); if(!sb.dataset.sure) sb.textContent=S.trivOpen?'Seal again':'Unseal';
-  $('sealNote').textContent=S.trivOpen?'Unsealed. Begin the trivia from the Games menu on the TV.':'Sealed, so nobody sees them early';
+  $('trivSealed').hidden=!!S.trivOpen; $('trivCtl').hidden=!S.trivOpen;
+  if(S.trivOpen&&T){ const n=S.trivStep|0, cur=T[n], nq=T.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
+    $('trivNow').textContent=S.trivOn?long(cur,nq):'House Cup';
+    $('trivWhere').textContent=S.trivOn?`step ${n+1} of ${T.length}`:'';
+    $('tBack').disabled=n<=0; $('tNext').disabled=n>=T.length-1;
+    $('trivGrid').innerHTML=['Practice','Questions','Marking'].filter(g=>T.some(x=>x.g===g)).map(g=>`<div class="tg">${g}</div><div class="chips">${T.map((x,i)=>x.g!==g?'':
+      `<button class="chip${/^\d+$/.test(x.l)||/^P\d$/.test(x.l)?'':' wide'}" data-step="${i}" aria-current="${S.trivOn&&i===n}">${esc(x.l)}</button>`).join('')}</div>`).join(''); }
+  // TV screens: what's showing is highlighted
+  const on=(v,g)=>S.view===v&&(!g||S.game===g), on_=(v,g)=>on(v,g)?'<i>On now</i>':'';
+  $('scrMain').innerHTML=`<button data-view="cup" aria-current="${on('cup')}">House Cup${on_('cup')}</button>`+(S.trivOpen?`<button data-view="trivia" aria-current="${on('trivia')}">Trivia questions${on_('trivia')}</button>`:'');
+  $('scrRules').innerHTML=GM.map(g=>`<button data-view="games" data-game="${esc(g.k)}" aria-current="${on('games',g.k)}">${esc(g.t)}${on_('games',g.k)}</button>`).join('');
+  $('scrYule').innerHTML=`<button data-view="yule" aria-current="${on('yule')}">Yule Log${on_('yule')}</button>`;
 }
+$('tab-tv').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) send({t:'view',v:b.dataset.view,game:b.dataset.game}); });
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b) showTab(b.dataset.tab); });
 $('houses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) send({t:'award',k:b.dataset.k,d:+b.dataset.d}); });
 $('picks').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(!b) return; pick=b.dataset.pick; $('picks').querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pick===pick)); });
-$('cAdd').addEventListener('click',()=>{ const v=parseInt($('cAmt').value,10); if(!v){ toast('Type a number of points'); return; }
-  if(send({t:'award',k:pick,d:v})){ $('cAmt').value=''; $('cAmt').blur(); toast(`${v>0?'+':''}${v} ${H.find(h=>h.k===pick).n}`); } });
+let neg=false;
+function setSign(n){ neg=n; $('sPlus').setAttribute('aria-pressed',!n); $('sMinus').setAttribute('aria-pressed',n); $('cAdd').textContent=n?'Take':'Add'; $('padOk').textContent=n?'Take':'Add'; $('padOk').classList.toggle('neg',n); showAmt(); }
+let amt='';
+function showAmt(){ const b=$('cAmt'); b.textContent=amt?(neg?'−':'+')+amt:'Points'; b.classList.toggle('empty',!amt); $('padVal').textContent=(neg?'−':'+')+(amt||'0'); }
+function openPad(){ const h=H.find(x=>x.k===pick); $('padMed').style.cssText=vars(h); $('padMed').innerHTML=`<svg viewBox="0 0 512 512">${h.emb}</svg>`; showAmt(); $('pad').hidden=$('padBg').hidden=false; }
+function closePad(){ $('pad').hidden=$('padBg').hidden=true; }
+$('cAmt').addEventListener('click',openPad); $('padBg').addEventListener('click',closePad);
+$('pad').addEventListener('click',e=>{ const b=e.target.closest('[data-key]'); if(!b) return; const k=b.dataset.key;
+  if(k==='ok'){ closePad(); $('cAdd').click(); return; }
+  amt=k==='del'?amt.slice(0,-1):(amt.length<4?(amt+k).replace(/^0+/,''):amt); showAmt(); });
+$('sPlus').addEventListener('click',()=>setSign(false)); $('sMinus').addEventListener('click',()=>setSign(true));
+$('cAdd').addEventListener('click',()=>{ const a=parseInt(amt,10)||0, v=neg?-a:a; if(!a){ openPad(); return; }
+  if(send({t:'award',k:pick,d:v})){ amt=''; setSign(false); toast(`${v>0?'+':''}${v} ${H.find(h=>h.k===pick).n}`); } });
 $('undo').addEventListener('click',()=>send({t:'undo'}));
 $('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) send({t:'sort',g:b.dataset.g,h:b.dataset.h}); });
 function confirmTap(btn,label,go){ if(!btn.dataset.sure){ btn.dataset.sure='1'; const old=btn.textContent; btn.textContent=label;
     btn._t=setTimeout(()=>{ delete btn.dataset.sure; btn.textContent=old; if(S) render(); },4000); return; }
   clearTimeout(btn._t); delete btn.dataset.sure; go(); }
-$('seal').addEventListener('click',e=>{ if(!S) return; if(S.trivOpen){ send({t:'seal',open:false}); return; } confirmTap(e.currentTarget,'Tap again',()=>send({t:'seal',open:true})); });
-$('reset').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again',()=>send({t:'reset'})));
+$('seal').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again',()=>send({t:'seal',open:true})));
+$('reseal').addEventListener('click',()=>send({t:'seal',open:false}));
+$('tBack').addEventListener('click',()=>send({t:'triv',d:-1}));
+$('tNext').addEventListener('click',()=>send({t:'triv',d:1}));
+$('tExit').addEventListener('click',()=>send({t:'triv',exit:true}));
+$('trivGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) send({t:'triv',to:+b.dataset.step}); });
+$('reset').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again to reset',()=>send({t:'reset'})));
 
 connect();
 }

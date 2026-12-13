@@ -144,6 +144,8 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .tq{position:relative;width:1560px;height:800px;margin-bottom:110px;padding:46px 70px 40px;color:#2a1a0c;border-radius:6px;display:flex;flex-direction:column;
   background:radial-gradient(ellipse at 50% 40%,#f8edd2 0%,#ecd9ac 60%,#cfae74 100%);box-shadow:0 30px 80px rgba(0,0,0,.75),inset 0 0 60px rgba(120,70,20,.45)}
 .tq .top{display:flex;justify-content:space-between;align-items:center;font:700 30px Cinzel,serif;color:#5b1414}
+.tq .tseal{display:block;height:56px;margin-right:6px}
+.tq .tseal .seal{width:112px;height:112px;margin-top:-28px;display:block;overflow:visible;filter:drop-shadow(0 3px 3px rgba(60,10,5,.45))}
 .tq .badge{padding:8px 22px;border-radius:30px;background:#5b1414;color:#fbeedd;font:700 28px Cinzel,serif}
 .tq .q{font:600 58px/1.2 "EB Garamond",serif;margin:34px 0 28px;text-wrap:balance}
 .tq .opts{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
@@ -228,7 +230,7 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
     <p>Press H to open or close. Points save on this laptop.</p>
     <div class="phone"><div><span class="nm">Run it from your phone</span>
       <small>On your phone, open <b id="deskUrl">hogwarts.darrendub.com/desk.html</b></small>
-      <span id="deskStatus">Phone not connected</span></div></div>
+      <span id="deskStatus">Phone not connected</span> <button class="hb" id="deskRelink" style="margin-left:10px;min-width:0;padding:6px 14px;font-size:18px">Relink</button></div></div>
     <div id="hostPts"></div>
     <div class="hrow" style="grid-template-columns:1fr 150px 120px"><span class="nm">Add any amount<small>Trivia totals, bonuses</small></span>
       <select id="cHouse" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px"></select>
@@ -247,7 +249,8 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 </div></div>
 
 <script src="matter.min.js"></script>
-<script src="trivia.js"></script>
+<script>window.DEMO=/[?&]demo\b/.test(location.search); // ?demo: made-up questions and separate scores, for testing
+document.write('<script src="'+(window.DEMO?'trivia-demo.js':'trivia.js')+'"><\/script>');</script>
 <script src="lib/peerjs.min.js"></script>
 <script>
 {
@@ -285,7 +288,7 @@ const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott
 const GAMES={
   sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three hoops, one Quaffle, one golden Snitch',rules:['Everyone gets one throw of the Quaffle.','Land it in any hoop to score a goal.','Each house ends with one throw of the golden Snitch.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 50']},
-  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Circle A, B, C or D. Hogwarts Hard: write it in.','Final question: wager 0 to 50 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
+  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Circle A, B, C or D. Hogwarts Hard: write it in.','The Golden Snitch question comes last: wager 0 to 150 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
   goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 45 seconds each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
 const MENU=[['sorting','The Sorting'],['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
 const YT='_NV9CbClzOM';
@@ -293,9 +296,9 @@ const PPG=5, GR=15, TOP_MAX=110;
 
 // ---------- state (saved on this laptop) ----------
 let S={scores:{gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0},houseOf:{},log:[]};
-try{ const s=JSON.parse(localStorage.getItem('housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem(window.DEMO?'housecup-demo':'housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
 let onSave=()=>{};
-const save=()=>{ try{ localStorage.setItem('housecup',JSON.stringify(S)); }catch(e){} onSave(); };
+const save=()=>{ try{ localStorage.setItem(window.DEMO?'housecup-demo':'housecup',JSON.stringify(S)); }catch(e){} onSave(); };
 
 // ---------- fit 1920x1080 stage to screen ----------
 const stage=document.getElementById('stage');
@@ -435,7 +438,9 @@ function sealSVG(n){
    <text x="49.4" y="${(50+fs*.36-1.2).toFixed(1)}" fill="#2a0505" fill-opacity=".9">${n}</text>
    <text x="50" y="${(50+fs*.36).toFixed(1)}" fill="url(#${id}t)">${n}</text></g></svg>`;
 }
+let curView='cup', curGame='';
 function setView(v,game){
+  curView=v; curGame=v==='games'?game:'';
   menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
   (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
@@ -448,6 +453,7 @@ function setView(v,game){
     }
   if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0" allow="autoplay; fullscreen" title="Yule log"></iframe>`); }
   if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); }
+  onSave(); // keep the phone's TV tab in step
 }
 nav.addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) setView(b.dataset.view); });
 gamesBtn.addEventListener('click',()=>{ const o=!menu.classList.contains('open'); menu.classList.toggle('open',o); gamesBtn.setAttribute('aria-expanded',o); });
@@ -492,7 +498,7 @@ let TB=null; try{ TB=JSON.parse(atob(window.__T.split('').reverse().join(''))); 
 const QS=TB?TB.questions:[], N=QS.length, KEYPAGE=4, KPAGES=Math.ceil(N/KEYPAGE);
 // steps: one per question, an extra wager intro before the final, then the answer key pages
 const PR=[{type:'mc',q:'Which platform does the Hogwarts Express leave from?',opts:['9¾','7½','10','3'],ans:0},{type:'open',q:"What is the name of the Weasley twins' joke shop?",ans:"Weasleys' Wizard Wheezes"}];
-const STEPS=[{k:'p',i:0},{k:'p',i:1},{k:'pAns'}]; QS.forEach((q,i)=>{ if(q.type==='wager') STEPS.push({k:'wagerIntro',i}); STEPS.push({k:'q',i}); }); STEPS.push({k:'keyIntro'}); for(let p=0;p<KPAGES;p++) STEPS.push({k:'key',p});
+const STEPS=[]; /* practice questions removed at Darren's request */ QS.forEach((q,i)=>{ if(q.type==='wager') STEPS.push({k:'wagerIntro',i}); STEPS.push({k:'q',i}); }); STEPS.push({k:'keyIntro'}); for(let p=0;p<KPAGES;p++) STEPS.push({k:'key',p});
 let ts=Math.min(S.trivStep||0,STEPS.length-1);
 const L='ABCD';
 function renderTriv(){
@@ -506,12 +512,12 @@ function renderTriv(){
     body=`<div class="top"><span>Practice answers</span><span class="badge">Practice · 0</span></div><div class="key">`+PR.map((q,j)=>`<div class="r"><span class="n">P${j+1}</span><div><div class="qq">${esc(q.q)}</div><div class="aa">${esc(q.type==='mc'?L[q.ans]+' · '+q.opts[q.ans]:q.ans)}</div></div><span class="p">0</span></div>`).join('')+
       `</div><div class="q" style="font-size:44px;text-align:center;margin-top:40px">Got it? Now for the real thing…</div>`;
   } else if(st.k==='q'){ const q=QS[st.i], num=st.i+1;
-    const badge=q.type==='wager'?'Final Wager':`${q.cat} · ${q.pts}`;
-    body=`<div class="top"><span>Question ${num} of ${N}</span><span class="badge">${badge}</span></div><div class="q">${esc(q.q)}</div>`+
+    const badge=q.type==='wager'?'<span class="badge">Golden Snitch</span>':`<span class="tseal">${sealSVG(q.pts)}</span>`; // points as a wax seal; category not shown
+    body=`<div class="top"><span>Question ${num} of ${N}</span>${badge}</div><div class="q">${esc(q.q)}</div>`+
       (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`
                     :`<div class="write">Write your answer on your sheet${q.type==='wager'?' · then double-check your wager':''}</div>`);
   } else if(st.k==='wagerIntro'){
-    body=`<div class="top"><span>The Final Question</span><span class="badge">Final Wager</span></div>
+    body=`<div class="top"><span>The Golden Snitch Question</span><span class="badge">Golden Snitch</span></div>
       <div class="q" style="text-align:center;margin-top:60px">Before you see the question, write your wager on your sheet.</div>
       <div class="big" style="font-family:Cinzel,serif;font-weight:700">0 to ${TB.wagerMax} points</div>
       <div class="q" style="text-align:center;font-size:44px;margin:0">Right answer: win your wager. Wrong answer: lose it.</div>`;
@@ -567,16 +573,19 @@ nav.addEventListener('mouseleave',clearFocus);
 wake();
 // ---------- phone desk: the phone connects straight to this laptop (PeerJS); the laptop keeps the scores ----------
 {
-  const PEER_ID='hogwarts-darrendub-housecup'; // desk.html dials this same name
+  const PEER_ID='hogwarts-darrendub-housecup'+(window.DEMO?'-demo':''); // desk.html dials this same name (desk.html?demo for the demo)
   const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
   const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
-  if(location.host) document.getElementById('deskUrl').textContent=location.host+location.pathname.replace(/[^/]*$/,'')+'desk.html';
-  const statusEl=document.getElementById('deskStatus'), conns=new Set(); let peer=null, retry=null;
+  if(location.host) document.getElementById('deskUrl').textContent=location.host+location.pathname.replace(/[^/]*$/,'')+'desk.html'+(window.DEMO?'?demo':'');
+  const statusEl=document.getElementById('deskStatus'), conns=new Set(); let peer=null, retry=null, taken=false;
   const setStatus=()=>{ const n=[...conns].filter(c=>c.open).length; statusEl.classList.toggle('live',n>0);
-    statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
-  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,
+    statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:taken?'Another House Cup tab has the phone link · close it':(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
+  // trivia steps for the phone: numbers and section names only, never question or answer text
+  let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
+    st.k==='wagerIntro'?{g:'Questions',l:'Snitch'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
-    full?{houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
+    full?{trivSteps:STEP_LABELS,games:Object.keys(GAMES).map(k=>({k,t:GAMES[k].t})),houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
   onSave=()=>conns.forEach(c=>send(c));
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
@@ -585,27 +594,37 @@ wake();
     else if(m.t==='reset') resetAll();
     else if(m.t==='seal') setSeal(!!m.open);
     else if(m.t==='sort'&&ok(m.h)) sortGuest(String(m.g),m.h);
+    else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
+      const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
+      if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
+    else if(m.t==='view'){ // phone picks what's on the TV: scores, a rules card, trivia, or the Yule Log
+      if(m.v==='cup'||m.v==='yule'){ host.classList.remove('on'); setView(m.v); }
+      else if(m.v==='games'&&Object.prototype.hasOwnProperty.call(GAMES,m.game)){ host.classList.remove('on'); setView('games',m.game); }
+      else if(m.v==='trivia'&&S.trivOpen){ host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='ping'){} }
   function later(){ clearTimeout(retry); retry=setTimeout(start,5000); }
   function start(){
     if(!window.Peer) return setStatus();
     try{ if(peer) peer.destroy(); }catch(e){}
     peer=new Peer(PEER_ID,opts);
-    peer.on('open',setStatus);
+    peer.on('open',()=>{ taken=false; setStatus(); });
     peer.on('connection',c=>{ conns.add(c);
       c.on('open',()=>{ send(c,true); setStatus(); });
       c.on('data',m=>{ apply(m); send(c,m&&m.t==='hello'); });
       c.on('close',()=>{ conns.delete(c); setStatus(); });
       c.on('error',()=>{ conns.delete(c); setStatus(); }); });
     peer.on('disconnected',()=>{ setStatus(); setTimeout(()=>{ if(peer&&!peer.destroyed&&peer.disconnected) try{ peer.reconnect(); }catch(e){ later(); } },2000); });
-    peer.on('error',e=>{ setStatus(); if(['unavailable-id','network','server-error','socket-error','socket-closed','browser-incompatible'].includes(e.type)) later(); });
+    peer.on('error',e=>{ taken=e.type==='unavailable-id'; setStatus(); if(['unavailable-id','network','server-error','socket-error','socket-closed','browser-incompatible'].includes(e.type)) later(); });
     setStatus();
   }
+  document.getElementById('deskRelink').addEventListener('click',()=>{ taken=false; conns.forEach(c=>{ try{ c.close(); }catch(e){} }); conns.clear(); clearTimeout(retry); start(); });
   start();
 }
 
 renderScores(); renderNames(); renderLog(); renderGuests();
 }
 </script>
+<div id="demoBadge" hidden style="position:fixed;left:16px;top:16px;z-index:99;padding:6px 14px;border-radius:99px;font:700 18px Cinzel,serif;color:#2a1a0c;background:#f3d58c">Demo · made-up questions</div>
+<script>if(window.DEMO) document.getElementById('demoBadge').hidden=false;</script>
 </body>
 </html>
