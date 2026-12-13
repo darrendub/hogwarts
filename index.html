@@ -495,7 +495,7 @@ let TB=null; try{ TB=JSON.parse(atob(window.__T.split('').reverse().join(''))); 
 const QS=TB?TB.questions:[], N=QS.length, KEYPAGE=4, KPAGES=Math.ceil(N/KEYPAGE);
 // steps: one per question, an extra wager intro before the final, then the answer key pages
 const PR=[{type:'mc',q:'Which platform does the Hogwarts Express leave from?',opts:['9¾','7½','10','3'],ans:0},{type:'open',q:"What is the name of the Weasley twins' joke shop?",ans:"Weasleys' Wizard Wheezes"}];
-const STEPS=[{k:'p',i:0},{k:'p',i:1},{k:'pAns'}]; QS.forEach((q,i)=>{ if(q.type==='wager') STEPS.push({k:'wagerIntro',i}); STEPS.push({k:'q',i}); }); STEPS.push({k:'keyIntro'}); for(let p=0;p<KPAGES;p++) STEPS.push({k:'key',p});
+const STEPS=[]; /* practice questions removed at Darren's request */ QS.forEach((q,i)=>{ if(q.type==='wager') STEPS.push({k:'wagerIntro',i}); STEPS.push({k:'q',i}); }); STEPS.push({k:'keyIntro'}); for(let p=0;p<KPAGES;p++) STEPS.push({k:'key',p});
 let ts=Math.min(S.trivStep||0,STEPS.length-1);
 const L='ABCD';
 function renderTriv(){

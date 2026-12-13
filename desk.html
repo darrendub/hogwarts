@@ -269,7 +269,7 @@ function render(){
     $('trivNow').textContent=S.trivOn?long(cur,nq):'House Cup';
     $('trivWhere').textContent=S.trivOn?`step ${n+1} of ${T.length}`:'';
     $('tBack').disabled=n<=0; $('tNext').disabled=n>=T.length-1;
-    $('trivGrid').innerHTML=['Practice','Questions','Marking'].map(g=>`<div class="tg">${g}</div><div class="chips">${T.map((x,i)=>x.g!==g?'':
+    $('trivGrid').innerHTML=['Practice','Questions','Marking'].filter(g=>T.some(x=>x.g===g)).map(g=>`<div class="tg">${g}</div><div class="chips">${T.map((x,i)=>x.g!==g?'':
       `<button class="chip${/^\d+$/.test(x.l)||/^P\d$/.test(x.l)?'':' wide'}" data-step="${i}" aria-current="${S.trivOn&&i===n}">${esc(x.l)}</button>`).join('')}</div>`).join(''); }
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b) showTab(b.dataset.tab); });
