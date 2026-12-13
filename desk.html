@@ -145,6 +145,8 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 .guest .who small{display:block;font:400 14px Lumos,serif;color:var(--muted);margin-top:2px}
 .guest .byhand{all:unset;cursor:pointer;flex:1;min-width:0}
 .guest .hat{min-height:46px;padding:0 22px;font-size:17px}
+.guest.away{opacity:.45}
+.guest .notcoming{all:unset;cursor:pointer;display:block;margin-top:4px;font:400 14px Lumos,serif;color:#e8b4a8;text-decoration:underline;text-underline-offset:3px}
 .guest .med{width:46px;height:46px;opacity:.32}
 .guest .med[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 3px #fff3cf}
 
@@ -305,11 +307,13 @@ function render(){
   if(!built) build();
   H.forEach(h=>{ const el=$('sc-'+h.k), v=String(S.scores[h.k]||0); if(el.textContent!==v){ el.textContent=v; const c=$('hc-'+h.k); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
   $("undo").disabled=!S.canUndo;
-  const placed=G.filter(g=>S.houseOf[g]).length; $('sortCount').textContent=`${placed} of ${G.length} placed`;
+  const placed=G.filter(g=>S.houseOf[g]).length, here=G.filter(g=>S.houseOf[g]||!(S.away&&S.away[g])).length; $('sortCount').textContent=`${placed} of ${here} placed`;
   $('guests').innerHTML=G.map(g=>{ const hk=S.houseOf[g], hh=H.find(h=>h.k===hk);
+    const away=!hh&&S.away&&S.away[g];
+    if(away) return `<div class="guest away"><button class="who byhand" data-back="${esc(g)}" aria-label="${esc(g)} is coming after all"><span>${esc(g)}</span><small>Not coming · tap to undo</small></button></div>`;
     if(!hh&&!manual.has(g)) return `<div class="guest"><button class="who byhand" data-hand="${esc(g)}" aria-label="Place ${esc(g)} by hand"><span>${esc(g)}</span><small>Waiting for the Hat</small></button>
       <button class="gb hat" data-hat="${esc(g)}">Sort</button></div>`;
-    return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span><small>${hh?esc(hh.n):'By hand'}</small></div>
+    return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span>${hh?`<small>${esc(hh.n)}</small>`:`<button class="notcoming" data-away="${esc(g)}">Not coming</button>`}</div>
       <div class="row act" style="gap:6px">${H.map(h=>med(h,'',`data-g="${esc(g)}" data-h="${h.k}" aria-label="${esc(g)} to ${esc(h.n)}" aria-pressed="${hk===h.k}"`)).join('')}</div></div>`; }).join('');
   $('trivSealed').hidden=!!S.trivOpen; $('trivCtl').hidden=!S.trivOpen;
   if(S.trivOpen&&T){ const n=S.trivStep|0, cur=T[n], nq=T.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
@@ -345,6 +349,9 @@ $('undo').addEventListener('click',()=>send({t:'undo'}));
 $('guests').addEventListener('click',e=>{ const t=e.target.closest('[data-hat]'), m=e.target.closest('[data-hand]'), b=e.target.closest('[data-g]');
   if(t){ if(send({t:'hat',g:t.dataset.hat})){ hatAt=Date.now(); t.disabled=true; t.textContent='…'; } return; }
   if(m){ manual.add(m.dataset.hand); render(); return; }
+  const aw=e.target.closest('[data-away]'), bk=e.target.closest('[data-back]');
+  if(aw){ manual.delete(aw.dataset.away); send({t:'away',g:aw.dataset.away,on:true}); return; }
+  if(bk){ send({t:'away',g:bk.dataset.back,on:false}); return; }
   if(b&&Date.now()-hatAt>1500) send({t:'sort',g:b.dataset.g,h:b.dataset.h}); });
 function confirmTap(btn,label,go){ if(!btn.dataset.sure){ btn.dataset.sure='1'; const old=btn.textContent; btn.textContent=label;
     btn._t=setTimeout(()=>{ delete btn.dataset.sure; btn.textContent=old; if(S) render(); },4000); return; }
