@@ -247,7 +247,8 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 </div></div>
 
 <script src="matter.min.js"></script>
-<script src="trivia.js"></script>
+<script>window.DEMO=/[?&]demo\b/.test(location.search); // ?demo: made-up questions and separate scores, for testing
+document.write('<script src="'+(window.DEMO?'trivia-demo.js':'trivia.js')+'"><\/script>');</script>
 <script src="lib/peerjs.min.js"></script>
 <script>
 {
@@ -293,9 +294,9 @@ const PPG=5, GR=15, TOP_MAX=110;
 
 // ---------- state (saved on this laptop) ----------
 let S={scores:{gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0},houseOf:{},log:[]};
-try{ const s=JSON.parse(localStorage.getItem('housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem(window.DEMO?'housecup-demo':'housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
 let onSave=()=>{};
-const save=()=>{ try{ localStorage.setItem('housecup',JSON.stringify(S)); }catch(e){} onSave(); };
+const save=()=>{ try{ localStorage.setItem(window.DEMO?'housecup-demo':'housecup',JSON.stringify(S)); }catch(e){} onSave(); };
 
 // ---------- fit 1920x1080 stage to screen ----------
 const stage=document.getElementById('stage');
@@ -577,7 +578,7 @@ wake();
   // trivia steps for the phone: numbers and section names only, never question or answer text
   let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
     st.k==='wagerIntro'?{g:'Questions',l:'Wager'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
-  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,trivStep:ts,trivOn:triv.classList.contains('on'),
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
     full?{trivSteps:STEP_LABELS,houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
@@ -613,5 +614,7 @@ wake();
 renderScores(); renderNames(); renderLog(); renderGuests();
 }
 </script>
+<div id="demoBadge" hidden style="position:fixed;left:16px;top:16px;z-index:99;padding:6px 14px;border-radius:99px;font:700 18px Cinzel,serif;color:#2a1a0c;background:#f3d58c">Demo · made-up questions</div>
+<script>if(window.DEMO) document.getElementById('demoBadge').hidden=false;</script>
 </body>
 </html>

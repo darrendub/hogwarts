@@ -185,7 +185,7 @@ const PEER_ID='hogwarts-darrendub-housecup'; // the laptop's House Cup page list
 let T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
 try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia'].includes(tab)) tab='points';
 const statusEl=$('status');
-function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text; document.body.classList.toggle('off',!live); }
+function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text+(live&&statusEl.dataset.demo?' · demo':''); document.body.classList.toggle('off',!live); }
 let msgT=null; function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('on'); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove('on'),2200); }
 function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e){} } toast('Not connected to the TV yet'); return false; }
 
@@ -196,7 +196,7 @@ function dial(){
   const c=peer.connect(PEER_ID,{reliable:true}); conn=c;
   c.on('open',()=>{ if(conn!==c) return; lastSeen=Date.now(); setStatus(true,'TV connected'); if(!H) try{ c.send({t:'hello'}); }catch(e){} });
   c.on('data',m=>{ if(conn!==c||!m||m.t!=='state') return; lastSeen=Date.now();
-    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; } S=m; if(H) render(); if(!statusEl.classList.contains('live')) setStatus(true,'TV connected'); });
+    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; } S=m; statusEl.dataset.demo=m.demo?'1':''; if(H) render(); setStatus(true,'TV connected'); });
   c.on('close',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
   c.on('error',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
 }
