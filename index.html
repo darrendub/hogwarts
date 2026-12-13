@@ -574,9 +574,12 @@ wake();
   const statusEl=document.getElementById('deskStatus'), conns=new Set(); let peer=null, retry=null;
   const setStatus=()=>{ const n=[...conns].filter(c=>c.open).length; statusEl.classList.toggle('live',n>0);
     statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
-  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,
+  // trivia steps for the phone: numbers and section names only, never question or answer text
+  let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
+    st.k==='wagerIntro'?{g:'Questions',l:'Wager'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,trivStep:ts,trivOn:triv.classList.contains('on'),
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
-    full?{houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
+    full?{trivSteps:STEP_LABELS,houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
   onSave=()=>conns.forEach(c=>send(c));
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
@@ -585,6 +588,9 @@ wake();
     else if(m.t==='reset') resetAll();
     else if(m.t==='seal') setSeal(!!m.open);
     else if(m.t==='sort'&&ok(m.h)) sortGuest(String(m.g),m.h);
+    else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
+      const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
+      if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='ping'){} }
   function later(){ clearTimeout(retry); retry=setTimeout(start,5000); }
   function start(){
