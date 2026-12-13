@@ -201,7 +201,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
 const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
-const PEER_ID='hogwarts-darrendub-housecup'; // the laptop's House Cup page listens on this name
+const PEER_ID='hogwarts-darrendub-housecup'+(/[?&]demo\b/.test(location.search)?'-demo':''); // the laptop's House Cup page listens on this name (?demo: the demo TV)
 
 let T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
 try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia'].includes(tab)) tab='points';
