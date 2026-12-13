@@ -101,7 +101,7 @@ nav{position:fixed;z-index:7;left:14px;right:14px;bottom:calc(env(safe-area-inse
   display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:99px;
   background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.55)}
-nav button{font:400 19px Lumos,serif;color:#d9c9a8;border-radius:99px;display:grid;place-items:center;text-shadow:0 1px 2px rgba(0,0,0,.5);transition:background .2s,color .2s}
+nav button{font:400 19px/1 Lumos,serif;color:#d9c9a8;border-radius:99px;display:grid;place-items:center;padding-top:6px;/* Lumos sits high: nudge for optical centre */ text-shadow:0 1px 2px rgba(0,0,0,.5);transition:background .2s,color .2s}
 nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2),0 2px 8px rgba(0,0,0,.3)}
 
