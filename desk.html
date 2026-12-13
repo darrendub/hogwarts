@@ -40,6 +40,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #undo{right:calc(env(safe-area-inset-right) + 12px);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 #undo svg{width:16px;height:16px}
 #undo:active{transform:scale(.95)}
+#undo:disabled{opacity:.45;pointer-events:none}
 #status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#c0573f;vertical-align:1px}
 #status.live::before{background:#4fd17a;box-shadow:0 0 8px #4fd17a}
 body.off .act{opacity:.4;pointer-events:none}
@@ -132,7 +133,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
 <body class="off">
 <span id="avatar"><img src="img/headmaster.webp" alt="The Headmaster"></span>
 <span id="status" role="status">Looking for the TV…</span>
-<button id="undo" class="act" hidden aria-label="Undo last points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+<button id="undo" class="act" aria-label="Undo last points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
 <main>
   <p id="hint" hidden>Open the House Cup on the laptop. This page connects to it by itself.</p>
 
@@ -238,7 +239,7 @@ function build(){
 function render(){
   if(!built) build();
   H.forEach(h=>{ const el=$('sc-'+h.k), v=String(S.scores[h.k]||0); if(el.textContent!==v){ el.textContent=v; const c=$('hc-'+h.k); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
-  $('undo').hidden=!S.canUndo;
+  $("undo").disabled=!S.canUndo;
   const placed=G.filter(g=>S.houseOf[g]).length; $('sortCount').textContent=`${placed} of ${G.length} placed`;
   $('guests').innerHTML=G.map(g=>{ const hk=S.houseOf[g], hh=H.find(h=>h.k===hk);
     return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span><small>${hh?esc(hh.n):'&nbsp;'}</small></div>
