@@ -188,6 +188,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
     <h2 class="lumos gold">The Sorting <small id="sortCount"></small></h2>
     <p class="lede">Stand each guest at the TV and tap Sort. The Hat picks their house and the TV reveals it. Tap a name to place someone by hand.</p>
     <div id="guests"></div>
+    <div class="row act reset"><button class="gb ghost" id="clearSort">Clear everyone's house</button></div>
   </section>
 
   <section id="tab-trivia" hidden>
@@ -357,6 +358,7 @@ function confirmTap(btn,label,go){ if(!btn.dataset.sure){ btn.dataset.sure='1'; 
     btn._t=setTimeout(()=>{ delete btn.dataset.sure; btn.textContent=old; if(S) render(); },4000); return; }
   clearTimeout(btn._t); delete btn.dataset.sure; go(); }
 $('seal').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again',()=>send({t:'seal',open:true})));
+$('clearSort').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again to clear',()=>{ manual.clear(); send({t:'clearSort'}); }));
 $('reseal').addEventListener('click',()=>send({t:'seal',open:false}));
 $('tBack').addEventListener('click',()=>send({t:'triv',d:-1}));
 $('tNext').addEventListener('click',()=>send({t:'triv',d:1}));

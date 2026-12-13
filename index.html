@@ -288,7 +288,7 @@ function bannerSVG(h){
    <svg x="${W/2-42}" y="54" width="84" height="84" viewBox="0 0 512 512" style="color:${h.light?'#f2c75a':h.acc}">${EMB[h.k]}</svg>
    <rect x="-12" y="0" width="269" height="9" rx="4.5" fill="url(#${id}m)"/><circle cx="-12" cy="4.5" r="9" fill="url(#${id}m)"/><circle cx="257" cy="4.5" r="9" fill="url(#${id}m)"/></svg>`;
 }
-const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Darren Sr','Jay'];
+const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Rose','Darren Sr','Jay'];
 const GAMES={
   sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three goal cups up close, one Snitch cup far away',rules:['Each player gets one throw of the Quaffle.','Land it in any of the three goal cups to score.','Each house ends with one throw at the far Snitch cup.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 150']},
@@ -427,6 +427,7 @@ function hatOptions(g){
     if(fits(c2,he,hn,left.e,left.n,left.o)) out.push({k,w:Math.max(1,hi-cnt[i])}); });
   return out;
 }
+function clearSorting(){ S.houseOf={}; S.away={}; save(); renderGuests(); renderNames(); }
 function setAway(g,on){ if(!GUESTS.includes(g)||S.houseOf[g]) return; S.away=S.away||{}; if(on) S.away[g]=1; else delete S.away[g]; save(); }
 function hatSort(g){ if(!GUESTS.includes(g)||S.houseOf[g]) return; if(S.away&&S.away[g]){ delete S.away[g]; } let o=hatOptions(g);
   if(!o.length){ // hand placements broke the rules: fall back to the smallest houses
@@ -637,6 +638,7 @@ wake();
     else if(m.t==='sort'&&ok(m.h)) sortGuest(String(m.g),m.h);
     else if(m.t==='hat') hatSort(String(m.g));
     else if(m.t==='away') setAway(String(m.g),!!m.on);
+    else if(m.t==='clearSort') clearSorting();
     else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
       const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
       if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
