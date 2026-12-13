@@ -230,7 +230,7 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
     <p>Press H to open or close. Points save on this laptop.</p>
     <div class="phone"><div><span class="nm">Run it from your phone</span>
       <small>On your phone, open <b id="deskUrl">hogwarts.darrendub.com/desk.html</b></small>
-      <span id="deskStatus">Phone not connected</span></div></div>
+      <span id="deskStatus">Phone not connected</span> <button class="hb" id="deskRelink" style="margin-left:10px;min-width:0;padding:6px 14px;font-size:18px">Relink</button></div></div>
     <div id="hostPts"></div>
     <div class="hrow" style="grid-template-columns:1fr 150px 120px"><span class="nm">Add any amount<small>Trivia totals, bonuses</small></span>
       <select id="cHouse" style="font:600 22px 'EB Garamond',serif;padding:8px;border-radius:8px"></select>
@@ -610,6 +610,7 @@ wake();
     peer.on('error',e=>{ taken=e.type==='unavailable-id'; setStatus(); if(['unavailable-id','network','server-error','socket-error','socket-closed','browser-incompatible'].includes(e.type)) later(); });
     setStatus();
   }
+  document.getElementById('deskRelink').addEventListener('click',()=>{ taken=false; conns.forEach(c=>{ try{ c.close(); }catch(e){} }); conns.clear(); clearTimeout(retry); start(); });
   start();
 }
 

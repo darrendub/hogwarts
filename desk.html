@@ -111,6 +111,17 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 /* reset, quiet at the foot of Points */
 .reset{justify-content:center;margin-top:18px}
 .reset .gb{min-height:44px;font-size:15px;color:#e8b4a8;box-shadow:inset 0 0 0 1px rgba(232,180,168,.35)}
+/* link sheet */
+#status{cursor:pointer}
+#link{position:fixed;z-index:21;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);max-width:420px;margin:0 auto;padding:16px;border-radius:24px;display:grid;gap:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(24,17,11,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 20px 50px rgba(0,0,0,.6);animation:padIn .2s ease-out}
+#link .lt{font:700 20px Cinzel,serif;color:#fff3cf}
+#link p{margin:0;color:#fff7e6;font-size:17px}
+#link small{color:#e3d5b8;font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:14px;background:rgba(0,0,0,.35)}
+.seg button{min-height:44px;border-radius:11px;font:700 16px Cinzel,serif;color:#e3d5b8;display:grid;place-items:center}
+.seg button[aria-pressed=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442)}
 /* trivia */
 .now{text-align:center;position:sticky;z-index:4;top:calc(env(safe-area-inset-top) + 60px);background:rgba(20,14,9,.96)}
 .nowl{font:700 30px/1.2 Cinzel,serif;color:#fff3cf;margin-top:2px}
@@ -147,7 +158,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
 </head>
 <body class="off">
 <span id="avatar"><img src="img/headmaster.webp" alt="The Headmaster"></span>
-<span id="status" role="status">Looking for the TV…</span>
+<button id="status" aria-haspopup="dialog">Looking for the TV…</button>
 <button id="undo" class="act" aria-label="Undo last points"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
 <main>
   <p id="hint" hidden>Open the House Cup on the laptop. This page connects to it by itself.</p>
@@ -192,6 +203,13 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
   <div class="pd"><span class="med" id="padMed" aria-hidden="true"></span><span id="padVal">0</span></div>
   <div class="keys"><button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="del" aria-label="Delete">⌫</button><button data-key="0">0</button><button data-key="ok" id="padOk" class="ok">Add</button></div>
 </div>
+<div id="link" role="dialog" aria-label="Link to the TV" hidden>
+  <b class="lt">Link to the TV</b>
+  <div class="seg" role="group" aria-label="Which TV"><button data-mode="party">Party TV</button><button data-mode="demo">Demo TV</button></div>
+  <p id="linkNote"></p>
+  <button class="gb grow" id="relink">Reconnect now</button>
+  <small>Still stuck? Reload the House Cup page on the laptop, and close any other House Cup tabs.</small>
+</div>
 <div id="msg" role="status" aria-live="polite"></div>
 
 <script src="lib/peerjs.min.js"></script>
@@ -201,9 +219,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search), ps=qs.get('peer'); // ?peer=host:port only for local testing
 const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',secure:false}:{};
-const PEER_ID='hogwarts-darrendub-housecup'+(/[?&]demo\b/.test(location.search)?'-demo':''); // the laptop's House Cup page listens on this name (?demo: the demo TV)
+// which TV to link to: the party TV, or the demo TV (index.html?demo). ?demo in this page's address picks the demo; otherwise the last choice is kept.
+let mode='party'; try{ mode=/[?&]demo\b/.test(location.search)?'demo':(localStorage.getItem('housecup-desk-mode')||'party'); }catch(e){}
+const peerId=()=>'hogwarts-darrendub-housecup'+(mode==='demo'?'-demo':''); // the laptop's House Cup page listens on this name
 
-let T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
+let stale=false, T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
 try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia'].includes(tab)) tab='points';
 const statusEl=$('status');
 function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text+(live&&statusEl.dataset.demo?' · demo':''); document.body.classList.toggle('off',!live); }
@@ -214,10 +234,10 @@ function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e)
 function later(ms){ clearTimeout(retry); retry=setTimeout(connect,ms||3000); }
 function dial(){
   if(conn){ try{ conn.close(); }catch(e){} conn=null; }
-  const c=peer.connect(PEER_ID,{reliable:true}); conn=c;
+  const c=peer.connect(peerId(),{reliable:true}); conn=c;
   c.on('open',()=>{ if(conn!==c) return; lastSeen=Date.now(); setStatus(true,'TV connected'); if(!H) try{ c.send({t:'hello'}); }catch(e){} });
   c.on('data',m=>{ if(conn!==c||!m||m.t!=='state') return; lastSeen=Date.now();
-    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; } S=m; statusEl.dataset.demo=m.demo?'1':''; if(H) render(); setStatus(true,'TV connected'); });
+    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; stale=!m.trivSteps; } S=m; statusEl.dataset.demo=m.demo?'1':''; if(H) render(); setStatus(true,stale?'TV page needs a reload':'TV connected'); });
   c.on('close',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
   c.on('error',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
 }
@@ -237,6 +257,13 @@ function connect(){
 }
 // heartbeat: ask for the score every 4s; if the TV goes quiet, dial again
 setInterval(()=>{ if(conn&&conn.open){ try{ conn.send({t:'ping'}); }catch(e){} if(Date.now()-lastSeen>10000){ setStatus(false,'Reconnecting…'); try{ conn.close(); }catch(e){} conn=null; connect(); } } },4000);
+function relink(){ clearTimeout(retry); try{ if(conn) conn.close(); }catch(e){} conn=null; try{ if(peer) peer.destroy(); }catch(e){} peer=null; H=null; stale=false; setStatus(false,'Reconnecting…'); connect(); }
+function showLink(){ $('link').querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  $('linkNote').textContent=(conn&&conn.open)?(stale?'Linked, but the laptop page is an older version. Reload it on the laptop.':`Linked to the ${mode==='demo'?'demo':'party'} TV.`):`Looking for the ${mode==='demo'?'demo':'party'} TV…`; }
+$('status').addEventListener('click',()=>{ const l=$('link'); l.hidden=!l.hidden; $('padBg').hidden=l.hidden; if(!l.hidden) showLink(); });
+$('padBg').addEventListener('click',()=>{ $('link').hidden=true; });
+$('link').addEventListener('click',e=>{ const b=e.target.closest('[data-mode]'); if(!b) return; mode=b.dataset.mode; try{ localStorage.setItem('housecup-desk-mode',mode); }catch(_){} showLink(); relink(); setTimeout(showLink,1500); });
+$('relink').addEventListener('click',()=>{ relink(); $('linkNote').textContent='Reconnecting…'; setTimeout(showLink,2000); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(conn&&conn.open)) connect(); });
 
 // ---------- screens ----------
