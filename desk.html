@@ -142,7 +142,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
       <b>Add any amount</b>
       <div class="picks" id="picks"></div>
       <div class="row"><div class="sign" role="group" aria-label="Add or take away"><button id="sPlus" aria-pressed="true" aria-label="Add points">+</button><button id="sMinus" aria-pressed="false" aria-label="Take points away">−</button></div>
-        <input id="cAmt" class="grow" type="number" inputmode="numeric" min="0" placeholder="Points" aria-label="Points"><button class="gb" id="cAdd">Add</button></div>
+        <input id="cAmt" class="grow" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="done" placeholder="Points" aria-label="Points"><button class="gb" id="cAdd">Add</button></div>
     </div>
     <div class="row act reset"><button class="gb ghost" id="reset">Reset all houses to 0</button></div>
   </section>
