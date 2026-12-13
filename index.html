@@ -96,6 +96,8 @@ nav [aria-expanded=true] .chev{transform:rotate(-135deg) translate(-4px,-2px)}
 body.idle,body.idle *{cursor:none!important}
 body.idle #yuleBack{opacity:0!important;pointer-events:none}
 #yuleBack{transition:opacity .45s}
+#yuleSound{all:unset;cursor:pointer;position:absolute;z-index:7;top:26px;right:80px;font-family:Lumos,Cinzel,serif;text-transform:uppercase;font-size:32px;line-height:1;color:#f6eedb;padding:27px 40px 18px;border-radius:60px;background:rgba(30,22,14,.42);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1.5px rgba(255,236,190,.22),0 10px 30px rgba(0,0,0,.35)}
+#yuleSound[hidden]{display:none}
 </style>
   <nav id="nav">
     <button data-view="cup" aria-current="true" class="lumos">House Cup</button>
@@ -193,6 +195,7 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
   <div id="triv" role="dialog" aria-modal="true" aria-label="Wizarding Trivia"><div class="tq" id="tq"></div></div>
   <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="parch" id="parch"></div></div>
   <button id="yuleBack" class="lumos"><span class="chevl"></span>House Cup</button>
+  <button id="yuleSound" class="lumos" hidden>Turn sound on</button>
   <div id="yule"><div class="fb">The Yule log plays here on the TV site.<br><a href="https://www.youtube.com/watch?v=_NV9CbClzOM" target="_blank" rel="noopener">Open it on YouTube</a></div></div>
 
 <style>
@@ -451,8 +454,14 @@ function setView(v,game){
     const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
     const ub=document.getElementById('unsealTriv'); if(ub) ub.addEventListener('click',()=>{ if(!ub.dataset.sure){ ub.dataset.sure='1'; ub.textContent='Tap again to unseal'; return; } setSeal(true); setView('games','trivia'); });
     }
-  if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0" allow="autoplay; fullscreen" title="Yule log"></iframe>`); }
-  if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); }
+  if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ // browsers only let video start with sound after someone has clicked or pressed a key on this page;
+    // when it was opened from the phone before that, start muted so it still plays, and turn the sound on at the next click or key
+    const quiet=!(navigator.userActivation&&navigator.userActivation.hasBeenActive);
+    yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0&enablejsapi=1${quiet?'&mute=1':''}" allow="autoplay; fullscreen" title="Yule log"></iframe>`);
+    if(quiet){ const snd=document.getElementById('yuleSound'); snd.hidden=false;
+      const un=()=>{ const f=yule.querySelector('iframe'); if(f) f.contentWindow.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}),'*'); snd.hidden=true; };
+      snd.onclick=un; document.addEventListener('keydown',un,{once:true,capture:true}); } }
+  if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); document.getElementById('yuleSound').hidden=true; }
   onSave(); // keep the phone's TV tab in step
 }
 nav.addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) setView(b.dataset.view); });
