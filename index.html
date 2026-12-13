@@ -438,7 +438,9 @@ function sealSVG(n){
    <text x="49.4" y="${(50+fs*.36-1.2).toFixed(1)}" fill="#2a0505" fill-opacity=".9">${n}</text>
    <text x="50" y="${(50+fs*.36).toFixed(1)}" fill="url(#${id}t)">${n}</text></g></svg>`;
 }
+let curView='cup', curGame='';
 function setView(v,game){
+  curView=v; curGame=v==='games'?game:'';
   menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
   (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
@@ -451,6 +453,7 @@ function setView(v,game){
     }
   if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0" allow="autoplay; fullscreen" title="Yule log"></iframe>`); }
   if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); }
+  onSave(); // keep the phone's TV tab in step
 }
 nav.addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) setView(b.dataset.view); });
 gamesBtn.addEventListener('click',()=>{ const o=!menu.classList.contains('open'); menu.classList.toggle('open',o); gamesBtn.setAttribute('aria-expanded',o); });
@@ -580,9 +583,9 @@ wake();
   // trivia steps for the phone: numbers and section names only, never question or answer text
   let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
     st.k==='wagerIntro'?{g:'Questions',l:'Snitch'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
-  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
-    full?{trivSteps:STEP_LABELS,houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
+    full?{trivSteps:STEP_LABELS,games:Object.keys(GAMES).map(k=>({k,t:GAMES[k].t})),houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
   onSave=()=>conns.forEach(c=>send(c));
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
@@ -594,6 +597,10 @@ wake();
     else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
       const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
       if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
+    else if(m.t==='view'){ // phone picks what's on the TV: scores, a rules card, trivia, or the Yule Log
+      if(m.v==='cup'||m.v==='yule'){ host.classList.remove('on'); setView(m.v); }
+      else if(m.v==='games'&&Object.prototype.hasOwnProperty.call(GAMES,m.game)){ host.classList.remove('on'); setView('games',m.game); }
+      else if(m.v==='trivia'&&S.trivOpen){ host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='ping'){} }
   function later(){ clearTimeout(retry); retry=setTimeout(start,5000); }
   function start(){

@@ -130,6 +130,12 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
 .chip{min-height:48px;border-radius:12px;font:700 17px Cinzel,serif;color:#f3d58c;background:rgba(20,14,9,.82);box-shadow:inset 0 0 0 1px rgba(233,196,106,.3);padding:0 4px;white-space:nowrap}
 .chip.wide{grid-column:span 2}
+/* TV screens */
+.scr{display:grid;gap:10px}
+.scr button{min-height:60px;border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font:700 19px Cinzel,serif;color:#f3d58c;background:rgba(20,14,9,.82);box-shadow:inset 0 0 0 1px rgba(233,196,106,.3);text-align:left}
+.scr button i{font:italic 15px 'EB Garamond',serif;color:#e3d5b8}
+.scr button[aria-current=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 3px 0 #6e4c1c}
+.scr button[aria-current=true] i{color:#4a3315}
 .chip[aria-current=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 2px 0 #6e4c1c}
 /* sorting */
 .guest{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:14px;margin-bottom:8px;background:rgba(20,14,9,.78);box-shadow:inset 0 0 0 1px rgba(233,196,106,.18)}
@@ -143,7 +149,7 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 /* tab bar */
 /* floating liquid-glass tab bar */
 nav{position:fixed;z-index:7;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto;height:var(--tabh);padding:6px;
-  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:99px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-radius:99px;
   background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.55)}
 nav button{font:400 19px/1 Lumos,serif;white-space:nowrap;color:#d9c9a8;border-radius:99px;display:grid;place-items:center;padding-top:6px;/* Lumos sits high: nudge for optical centre */ text-shadow:0 1px 2px rgba(0,0,0,.5);transition:background .2s,color .2s}
@@ -191,12 +197,21 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
     </div>
   </section>
 
+  <section id="tab-tv" hidden>
+    <h2 class="lumos gold">On the TV</h2>
+    <p class="lede">Tap to put it on the TV. Rules stay up until you pick something else.</p>
+    <div class="tg">Scores</div><div class="scr act" id="scrMain"></div>
+    <div class="tg">Rules</div><div class="scr act" id="scrRules"></div>
+    <div class="tg">Ambience</div><div class="scr act" id="scrYule"></div>
+  </section>
+
 </main>
 
 <nav id="tabs" role="tablist" hidden>
   <button role="tab" data-tab="points" aria-selected="true">Points</button>
   <button role="tab" data-tab="sorting" aria-selected="false">Sorting</button>
   <button role="tab" data-tab="trivia" aria-selected="false">Trivia</button>
+  <button role="tab" data-tab="tv" aria-selected="false">TV</button>
 </nav>
 <div id="padBg" hidden></div>
 <div id="pad" role="dialog" aria-label="Enter points" hidden>
@@ -223,8 +238,8 @@ const opts=ps?{host:ps.split(':')[0],port:+(ps.split(':')[1]||9000),path:'/',sec
 let mode='party'; try{ mode=/[?&]demo\b/.test(location.search)?'demo':(localStorage.getItem('housecup-desk-mode')||'party'); }catch(e){}
 const peerId=()=>'hogwarts-darrendub-housecup'+(mode==='demo'?'-demo':''); // the laptop's House Cup page listens on this name
 
-let stale=false, T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
-try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia'].includes(tab)) tab='points';
+let stale=false, GM=[], T=null, S=null, H=null, G=null, peer=null, conn=null, lastSeen=0, retry=null, built=false, pick=null, tab='points';
+try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['points','sorting','trivia','tv'].includes(tab)) tab='points';
 const statusEl=$('status');
 function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text+(live&&statusEl.dataset.demo?' · demo':''); document.body.classList.toggle('off',!live); }
 let msgT=null; function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('on'); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove('on'),2200); }
@@ -237,7 +252,7 @@ function dial(){
   const c=peer.connect(peerId(),{reliable:true}); conn=c;
   c.on('open',()=>{ if(conn!==c) return; lastSeen=Date.now(); setStatus(true,'TV connected'); if(!H) try{ c.send({t:'hello'}); }catch(e){} });
   c.on('data',m=>{ if(conn!==c||!m||m.t!=='state') return; lastSeen=Date.now();
-    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; stale=!m.trivSteps; } S=m; statusEl.dataset.demo=m.demo?'1':''; if(H) render(); setStatus(true,stale?'TV page needs a reload':'TV connected'); });
+    if(m.houses){ H=m.houses; G=m.guests; T=m.trivSteps||[]; GM=m.games||[]; stale=!m.trivSteps||!m.games; } S=m; statusEl.dataset.demo=m.demo?'1':''; if(H) render(); setStatus(true,stale?'TV page needs a reload':'TV connected'); });
   c.on('close',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
   c.on('error',()=>{ if(conn!==c) return; conn=null; setStatus(false,'Reconnecting…'); later(); });
 }
@@ -271,7 +286,7 @@ const long=(x,nq)=>!x?'':x.g==='Practice'?(x.l==='Answers'?'Practice answers':'P
 const vars=h=>`--c:${h.c};--dk:${h.dk};--acc:${h.light?'#1d160b':h.acc}`;
 const med=(h,cls,attrs)=>`<button class="med ${cls||''}" style="${vars(h)}" ${attrs||''}><svg viewBox="0 0 512 512" aria-hidden="true">${h.emb}</svg></button>`;
 function showTab(t){ tab=t; try{ localStorage.setItem('housecup-desk-tab',t); }catch(e){}
-  ['points','sorting','trivia'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
+  ['points','sorting','trivia','tv'].forEach(k=>{ $('tab-'+k).hidden=k!==t; });
   $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   scrollTo(0,0); }
 function build(){
@@ -298,7 +313,13 @@ function render(){
     $('tBack').disabled=n<=0; $('tNext').disabled=n>=T.length-1;
     $('trivGrid').innerHTML=['Practice','Questions','Marking'].filter(g=>T.some(x=>x.g===g)).map(g=>`<div class="tg">${g}</div><div class="chips">${T.map((x,i)=>x.g!==g?'':
       `<button class="chip${/^\d+$/.test(x.l)||/^P\d$/.test(x.l)?'':' wide'}" data-step="${i}" aria-current="${S.trivOn&&i===n}">${esc(x.l)}</button>`).join('')}</div>`).join(''); }
+  // TV screens: what's showing is highlighted
+  const on=(v,g)=>S.view===v&&(!g||S.game===g), on_=(v,g)=>on(v,g)?'<i>On now</i>':'';
+  $('scrMain').innerHTML=`<button data-view="cup" aria-current="${on('cup')}">House Cup${on_('cup')}</button>`+(S.trivOpen?`<button data-view="trivia" aria-current="${on('trivia')}">Trivia questions${on_('trivia')}</button>`:'');
+  $('scrRules').innerHTML=GM.map(g=>`<button data-view="games" data-game="${esc(g.k)}" aria-current="${on('games',g.k)}">${esc(g.t)}${on_('games',g.k)}</button>`).join('');
+  $('scrYule').innerHTML=`<button data-view="yule" aria-current="${on('yule')}">Yule Log${on_('yule')}</button>`;
 }
+$('tab-tv').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) send({t:'view',v:b.dataset.view,game:b.dataset.game}); });
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(b) showTab(b.dataset.tab); });
 $('houses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) send({t:'award',k:b.dataset.k,d:+b.dataset.d}); });
 $('picks').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(!b) return; pick=b.dataset.pick; $('picks').querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pick===pick)); });
