@@ -497,11 +497,11 @@ addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,tex
   const statusEl=document.getElementById('deskStatus'), conns=new Set(); let peer=null, retry=null;
   const setStatus=()=>{ const n=[...conns].filter(c=>c.open).length; statusEl.classList.toggle('live',n>0);
     statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
-  const snapshot=()=>({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,
-    log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`),
-    houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow})),guests:GUESTS});
-  const send=c=>{ try{ if(c.open) c.send(snapshot()); }catch(e){} };
-  onSave=()=>conns.forEach(send);
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,
+    log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
+    full?{houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
+  const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
+  onSave=()=>conns.forEach(c=>send(c));
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
     if(m.t==='award'&&ok(m.k)&&Number.isFinite(+m.d)&&+m.d!==0) award(m.k,Math.round(+m.d));
     else if(m.t==='undo') undo();
@@ -516,8 +516,8 @@ addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,tex
     peer=new Peer(PEER_ID,opts);
     peer.on('open',setStatus);
     peer.on('connection',c=>{ conns.add(c);
-      c.on('open',()=>{ send(c); setStatus(); });
-      c.on('data',m=>{ apply(m); send(c); });
+      c.on('open',()=>{ send(c,true); setStatus(); });
+      c.on('data',m=>{ apply(m); send(c,m&&m.t==='hello'); });
       c.on('close',()=>{ conns.delete(c); setStatus(); });
       c.on('error',()=>{ conns.delete(c); setStatus(); }); });
     peer.on('disconnected',()=>{ setStatus(); setTimeout(()=>{ if(peer&&!peer.destroyed&&peer.disconnected) try{ peer.reconnect(); }catch(e){ later(); } },2000); });
