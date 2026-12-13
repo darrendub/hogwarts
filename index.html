@@ -425,8 +425,9 @@ function setView(v,game){
   rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
   if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
     ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt">${sealSVG(n)}<i>${l}</i></div>`; }).join('')}</div>`:''}
-    ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<p class="lede" style="margin:22px 0 0">Sealed until the Headmaster opens them.</p>`):''}`;
+    ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<div style="text-align:center;margin-top:24px"><button class="tb" id="unsealTriv">Unseal the trivia</button></div>`):''}`;
     const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
+    const ub=document.getElementById('unsealTriv'); if(ub) ub.addEventListener('click',()=>{ if(!ub.dataset.sure){ ub.dataset.sure='1'; ub.textContent='Tap again to unseal'; return; } S.trivOpen=true; save(); renderSeal(); setView('games','trivia'); });
     }
   if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ yule.insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&loop=1&playlist=${YT}&rel=0" allow="autoplay; fullscreen" title="Yule log"></iframe>`); }
   if(v!=='yule'){ const f=yule.querySelector('iframe'); if(f) f.remove(); }
