@@ -240,7 +240,7 @@ setInterval(()=>{ if(conn&&conn.open){ try{ conn.send({t:'ping'}); }catch(e){} i
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(conn&&conn.open)) connect(); });
 
 // ---------- screens ----------
-const long=(x,nq)=>!x?'':x.g==='Practice'?(x.l==='Answers'?'Practice answers':'Practice '+x.l.slice(1)):x.l==='Wager'?'Final wager':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
+const long=(x,nq)=>!x?'':x.g==='Practice'?(x.l==='Answers'?'Practice answers':'Practice '+x.l.slice(1)):x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
 const vars=h=>`--c:${h.c};--dk:${h.dk};--acc:${h.light?'#1d160b':h.acc}`;
 const med=(h,cls,attrs)=>`<button class="med ${cls||''}" style="${vars(h)}" ${attrs||''}><svg viewBox="0 0 512 512" aria-hidden="true">${h.emb}</svg></button>`;
 function showTab(t){ tab=t; try{ localStorage.setItem('housecup-desk-tab',t); }catch(e){}
@@ -265,7 +265,7 @@ function render(){
     return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span><small>${hh?esc(hh.n):'&nbsp;'}</small></div>
       <div class="row act" style="gap:6px">${H.map(h=>med(h,'',`data-g="${esc(g)}" data-h="${h.k}" aria-label="${esc(g)} to ${esc(h.n)}" aria-pressed="${hk===h.k}"`)).join('')}</div></div>`; }).join('');
   $('trivSealed').hidden=!!S.trivOpen; $('trivCtl').hidden=!S.trivOpen;
-  if(S.trivOpen&&T){ const n=S.trivStep|0, cur=T[n], nq=T.filter(x=>x.g==='Questions'&&x.l!=='Wager').length;
+  if(S.trivOpen&&T){ const n=S.trivStep|0, cur=T[n], nq=T.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
     $('trivNow').textContent=S.trivOn?long(cur,nq):'House Cup';
     $('trivWhere').textContent=S.trivOn?`step ${n+1} of ${T.length}`:'';
     $('tBack').disabled=n<=0; $('tNext').disabled=n>=T.length-1;

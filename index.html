@@ -288,7 +288,7 @@ const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott
 const GAMES={
   sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three hoops, one Quaffle, one golden Snitch',rules:['Everyone gets one throw of the Quaffle.','Land it in any hoop to score a goal.','Each house ends with one throw of the golden Snitch.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 50']},
-  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Circle A, B, C or D. Hogwarts Hard: write it in.','Final question: wager 0 to 50 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
+  trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Circle A, B, C or D. Hogwarts Hard: write it in.','The Golden Snitch question comes last: wager 0 to 150 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','Hogwarts Easy · 20','Hogwarts Hard · 50']},
   goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 45 seconds each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
 const MENU=[['sorting','The Sorting'],['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
 const YT='_NV9CbClzOM';
@@ -509,12 +509,12 @@ function renderTriv(){
     body=`<div class="top"><span>Practice answers</span><span class="badge">Practice · 0</span></div><div class="key">`+PR.map((q,j)=>`<div class="r"><span class="n">P${j+1}</span><div><div class="qq">${esc(q.q)}</div><div class="aa">${esc(q.type==='mc'?L[q.ans]+' · '+q.opts[q.ans]:q.ans)}</div></div><span class="p">0</span></div>`).join('')+
       `</div><div class="q" style="font-size:44px;text-align:center;margin-top:40px">Got it? Now for the real thing…</div>`;
   } else if(st.k==='q'){ const q=QS[st.i], num=st.i+1;
-    const badge=q.type==='wager'?'<span class="badge">Final Wager</span>':`<span class="tseal">${sealSVG(q.pts)}</span>`; // points as a wax seal; category not shown
+    const badge=q.type==='wager'?'<span class="badge">Golden Snitch</span>':`<span class="tseal">${sealSVG(q.pts)}</span>`; // points as a wax seal; category not shown
     body=`<div class="top"><span>Question ${num} of ${N}</span>${badge}</div><div class="q">${esc(q.q)}</div>`+
       (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`
                     :`<div class="write">Write your answer on your sheet${q.type==='wager'?' · then double-check your wager':''}</div>`);
   } else if(st.k==='wagerIntro'){
-    body=`<div class="top"><span>The Final Question</span><span class="badge">Final Wager</span></div>
+    body=`<div class="top"><span>The Golden Snitch Question</span><span class="badge">Golden Snitch</span></div>
       <div class="q" style="text-align:center;margin-top:60px">Before you see the question, write your wager on your sheet.</div>
       <div class="big" style="font-family:Cinzel,serif;font-weight:700">0 to ${TB.wagerMax} points</div>
       <div class="q" style="text-align:center;font-size:44px;margin:0">Right answer: win your wager. Wrong answer: lose it.</div>`;
@@ -579,7 +579,7 @@ wake();
     statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:taken?'Another House Cup tab has the phone link · close it':(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
   // trivia steps for the phone: numbers and section names only, never question or answer text
   let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
-    st.k==='wagerIntro'?{g:'Questions',l:'Wager'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
+    st.k==='wagerIntro'?{g:'Questions',l:'Snitch'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
   const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
     full?{trivSteps:STEP_LABELS,houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
