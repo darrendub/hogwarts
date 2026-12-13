@@ -85,7 +85,22 @@ h2 small{font:600 15px "EB Garamond",serif;color:var(--muted);-webkit-text-fill-
 .picks{display:flex;gap:10px;margin:10px 0}
 .pick{width:52px;height:52px;opacity:.45}
 .pick[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 3px #fff3cf}
-input{font:700 22px Cinzel,serif;padding:0 12px;border-radius:12px;border:0;background:#fbf3df;color:#2a1a0c;min-height:52px;width:100%}
+input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0;background:#fbf3df;color:#2a1a0c;min-height:52px;width:100%;text-align:left;display:flex;align-items:center}
+.amt.empty{color:#9a8a70}
+/* popover glass keypad */
+#padBg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35)}
+#pad{position:fixed;z-index:21;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:420px;margin:0 auto;padding:14px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 20px 50px rgba(0,0,0,.6);animation:padIn .22s ease-out}
+@keyframes padIn{from{transform:translateY(30px);opacity:0}}
+.pd{display:flex;align-items:center;gap:12px;padding:4px 8px 12px}
+.pd .med{width:44px;height:44px}
+#padVal{flex:1;text-align:right;font:700 44px/1 Cinzel,serif;color:#fff3cf;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{min-height:60px;border-radius:16px;font:700 26px Cinzel,serif;color:#fff7e6;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.1);display:grid;place-items:center}
+.keys button:active{background:rgba(255,255,255,.26)}
+.keys .ok{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 3px 0 #6e4c1c;font-size:20px}
+.keys .ok.neg{color:#fbe1da;background:linear-gradient(#8a3a2d,#521d14);box-shadow:0 3px 0 #240a05}
 
 
 /* +/- toggle */
@@ -143,7 +158,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
       <b>Add any amount</b>
       <div class="picks" id="picks"></div>
       <div class="row"><div class="sign" role="group" aria-label="Add or take away"><button id="sPlus" aria-pressed="true" aria-label="Add points">+</button><button id="sMinus" aria-pressed="false" aria-label="Take points away">−</button></div>
-        <input id="cAmt" class="grow" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="done" placeholder="Points" aria-label="Points"><button class="gb" id="cAdd">Add</button></div>
+        <button id="cAmt" class="grow amt" aria-haspopup="dialog" aria-label="Points">Points</button><button class="gb" id="cAdd">Add</button></div>
     </div>
     <div class="row act reset"><button class="gb ghost" id="reset">Reset all houses to 0</button></div>
   </section>
@@ -172,6 +187,11 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
   <button role="tab" data-tab="sorting" aria-selected="false">Sorting</button>
   <button role="tab" data-tab="trivia" aria-selected="false">Trivia</button>
 </nav>
+<div id="padBg" hidden></div>
+<div id="pad" role="dialog" aria-label="Enter points" hidden>
+  <div class="pd"><span class="med" id="padMed" aria-hidden="true"></span><span id="padVal">0</span></div>
+  <div class="keys"><button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button data-key="del" aria-label="Delete">⌫</button><button data-key="0">0</button><button data-key="ok" id="padOk" class="ok">Add</button></div>
+</div>
 <div id="msg" role="status" aria-live="polite"></div>
 
 <script src="lib/peerjs.min.js"></script>
@@ -256,10 +276,18 @@ $('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); 
 $('houses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) send({t:'award',k:b.dataset.k,d:+b.dataset.d}); });
 $('picks').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(!b) return; pick=b.dataset.pick; $('picks').querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pick===pick)); });
 let neg=false;
-function setSign(n){ neg=n; $('sPlus').setAttribute('aria-pressed',!n); $('sMinus').setAttribute('aria-pressed',n); $('cAdd').textContent=n?'Take':'Add'; }
+function setSign(n){ neg=n; $('sPlus').setAttribute('aria-pressed',!n); $('sMinus').setAttribute('aria-pressed',n); $('cAdd').textContent=n?'Take':'Add'; $('padOk').textContent=n?'Take':'Add'; $('padOk').classList.toggle('neg',n); showAmt(); }
+let amt='';
+function showAmt(){ const b=$('cAmt'); b.textContent=amt?(neg?'−':'+')+amt:'Points'; b.classList.toggle('empty',!amt); $('padVal').textContent=(neg?'−':'+')+(amt||'0'); }
+function openPad(){ const h=H.find(x=>x.k===pick); $('padMed').style.cssText=vars(h); $('padMed').innerHTML=`<svg viewBox="0 0 512 512">${h.emb}</svg>`; showAmt(); $('pad').hidden=$('padBg').hidden=false; }
+function closePad(){ $('pad').hidden=$('padBg').hidden=true; }
+$('cAmt').addEventListener('click',openPad); $('padBg').addEventListener('click',closePad);
+$('pad').addEventListener('click',e=>{ const b=e.target.closest('[data-key]'); if(!b) return; const k=b.dataset.key;
+  if(k==='ok'){ closePad(); $('cAdd').click(); return; }
+  amt=k==='del'?amt.slice(0,-1):(amt.length<4?(amt+k).replace(/^0+/,''):amt); showAmt(); });
 $('sPlus').addEventListener('click',()=>setSign(false)); $('sMinus').addEventListener('click',()=>setSign(true));
-$('cAdd').addEventListener('click',()=>{ const a=Math.abs(parseInt($('cAmt').value,10)||0), v=neg?-a:a; if(!a){ toast('Type a number of points'); return; }
-  if(send({t:'award',k:pick,d:v})){ $('cAmt').value=''; $('cAmt').blur(); setSign(false); toast(`${v>0?'+':''}${v} ${H.find(h=>h.k===pick).n}`); } });
+$('cAdd').addEventListener('click',()=>{ const a=parseInt(amt,10)||0, v=neg?-a:a; if(!a){ openPad(); return; }
+  if(send({t:'award',k:pick,d:v})){ amt=''; setSign(false); toast(`${v>0?'+':''}${v} ${H.find(h=>h.k===pick).n}`); } });
 $('undo').addEventListener('click',()=>send({t:'undo'}));
 $('guests').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) send({t:'sort',g:b.dataset.g,h:b.dataset.h}); });
 function confirmTap(btn,label,go){ if(!btn.dataset.sure){ btn.dataset.sure='1'; const old=btn.textContent; btn.textContent=label;
