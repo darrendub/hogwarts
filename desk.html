@@ -146,6 +146,8 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 .tm .seg button{font-size:14px}
 .tm .gb.grow{min-height:64px;font-size:22px}
 /* sorting */
+#speech summary{cursor:pointer;min-height:32px;line-height:32px;font:700 18px/32px Cinzel,serif;color:#f3d58c}
+#speech p{margin:10px 0 0;font-size:23px;line-height:1.35;color:#fff7e6}
 .call{text-align:center;margin-bottom:14px}
 .call .row{margin-top:12px}.call .gb{padding:0 12px;white-space:nowrap}.call #callGo{min-height:64px;font-size:21px;padding:0 8px}.call .picks{justify-content:space-evenly}.call .picks[hidden]{display:none}.call .med{width:62px;height:62px}
 .guest{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:14px;margin-bottom:8px;background:rgba(20,14,9,.78);box-shadow:inset 0 0 0 1px rgba(233,196,106,.18)}
@@ -197,6 +199,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
   <section id="tab-sorting" hidden>
     <h2 class="lumos gold">The Sorting <small id="sortCount"></small></h2>
     <p class="lede">Call a name, wait for them at the TV, then tap Sort. To put someone in a specific house, tap their name below and pick it.</p>
+    <details id="speech" class="panel" open><summary>Read this aloud to begin</summary><p>Welcome to Hogwarts!</p><p>Before we feast, you must be sorted into your houses: Gryffindor, Hufflepuff, Ravenclaw and Slytherin.</p><p>Tonight, your house is your family. Your triumphs will earn it points, and any rule-breaking will lose them.</p><p>At the end of the night, the house with the most points wins the House Cup.</p><p>When your name is called, step forward.</p></details>
     <div id="callBox" class="panel act call" hidden><small id="callNote"></small><div id="callName" class="nowl"></div>
       <div class="row"><button class="gb grow" id="callGo"></button><button class="gb ghost" id="callSkip">Skip</button></div>
       <div class="row"><button class="gb ghost grow" id="callPick">Pick house</button><button class="gb ghost" id="callAway">Not coming</button></div>
@@ -324,7 +327,7 @@ function build(){
 // the laptop runs the clock; between its updates the phone counts down from the last time it sent
 let tmAt=0; function tmShow(){ if(!S||!S.timer) return; const sec=Math.ceil(Math.max(0,S.timer.left-(S.timer.run?Date.now()-tmAt:0))/1000); $('tmNum').textContent=sec||'Time!'; $('tmNum').classList.toggle('low',sec<=10); }
 setInterval(tmShow,200);
-let picking='', hatAt=0; /* picking: the called guest whose house is being chosen by hand */ const manual=new Set(); // guests being placed by hand instead of by the Hat
+let begun=null; /* the welcome opens before the first name is called and folds away once the Sorting begins */ let picking='', hatAt=0; /* picking: the called guest whose house is being chosen by hand */ const manual=new Set(); // guests being placed by hand instead of by the Hat
 function render(){
   if(!built) build();
   H.forEach(h=>{ const el=$('sc-'+h.k), v=String(S.scores[h.k]||0); if(el.textContent!==v){ el.textContent=v; const c=$('hc-'+h.k); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } });
@@ -337,6 +340,7 @@ function render(){
       <button class="gb hat" data-hat="${esc(g)}">Sort</button></div>`;
     return `<div class="guest${hh?' done':''}" style="${hh?vars(hh):''}"><div class="who"><span>${esc(g)}</span>${hh?`<small>${esc(hh.n)}</small>`:`<button class="notcoming" data-away="${esc(g)}">Not coming</button>`}</div>
       <div class="row act" style="gap:6px">${H.map(h=>med(h,'',`data-g="${esc(g)}" data-h="${h.k}" aria-label="${esc(g)} to ${esc(h.n)}" aria-pressed="${hk===h.k}"`)).join('')}</div></div>`; }).join('');
+  const go=placed>0||!!(S.hat&&S.hat.called); if(go!==begun){ if(go&&begun===false&&tab==='sorting') scrollTo(0,0); begun=go; $('speech').open=!go; } // folding shortens the page, so bring the Sort button back into view
   $('callBox').hidden=!S.hat; // an older laptop page doesn't call names
   if(S.hat){ const c=S.hat.called, n=S.hat.left; $('callNote').textContent=c?'The Hat calls':n?`${n} still to be called`:'Everyone has been called'; $('callName').textContent=c; $('callName').hidden=!c;
     $('callGo').textContent=c?'Sort '+c:'Call a name'; $('callGo').disabled=!c&&!n; $('callSkip').hidden=!c||n<2;
