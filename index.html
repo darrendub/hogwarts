@@ -191,6 +191,30 @@ body.idle #timer .ctl{opacity:0}
 #timer .ctl .tb[aria-pressed=true]{background:#fff3d0;color:#2a1a0c;box-shadow:none}
 </style>
 <style>
+/* The Sorting Ceremony: the Hat looks around while guests are called up one at a time */
+#hatView{position:absolute;inset:0;z-index:3;display:none;overflow:hidden;background:#0b0806}
+#hatView.on{display:block;animation:fade .35s}
+#hatView .hall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hatView .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 72%,rgba(10,6,3,.8) 84%,rgba(8,5,3,.92) 100%);transition:opacity .8s}#hatView.alone .shade{opacity:0}
+#hatView .top{position:absolute;inset:0;background:radial-gradient(ellipse 25% 5.5% at 49% 78.5%,rgba(0,0,0,.85),rgba(0,0,0,.45) 60%,transparent),linear-gradient(180deg,rgba(8,6,10,.86) 0%,rgba(8,6,10,.74) 9%,transparent 21%)} /* the Hat's shadow on the shelf, and a dark band behind the title */
+#hatView h1{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-size:80px;line-height:1;letter-spacing:.04em;transition:opacity .45s}
+body:not(.idle) #hatView h1{opacity:0} /* the tab bar sits here while it's showing */
+#hatCv,#hatStill{position:absolute;left:526px;top:108px;width:868px;height:768px}
+#hatStill{display:none}
+#hatView.still #hatCv{display:none}#hatView.still #hatStill{display:block}
+#hatTxt{position:absolute;left:0;right:0;top:850px;height:216px;display:grid;place-items:center;text-align:center}
+#hatTxt>div{animation:up .6s ease-out}
+#hatTxt ol{list-style:none;counter-reset:n;margin:0;padding:0;text-align:left;font:500 42px/1.2 "EB Garamond",serif;color:#fff6e0;text-shadow:0 2px 6px #000}
+#hatTxt li{counter-increment:n;display:grid;grid-template-columns:58px 1fr;align-items:baseline;margin:12px 0}
+#hatTxt li::before{content:counter(n) ".";font:700 38px/1 Cinzel,serif;font-variant-numeric:lining-nums;color:#f0c868}
+#hatTxt .cl{font:italic 500 44px/1.2 "EB Garamond",serif;color:#fff6e0;text-shadow:0 2px 6px #000}
+#hatTxt .cn{font:700 128px/1.1 Cinzel,serif;letter-spacing:.04em}
+#hatCtl{position:absolute;right:80px;top:430px;width:300px;display:grid;gap:18px;transition:opacity .45s}
+#hatCtl .tb{text-align:center;background:#fff3d0;color:#2a1a0c;box-shadow:0 4px 0 #6e4c1c}
+#hatCtl .tb.ghost{background:rgba(20,14,9,.7);color:#f6eedb;box-shadow:inset 0 0 0 2px rgba(255,236,190,.45)}
+body.idle #hatCtl{opacity:0;pointer-events:none}
+</style>
+<style>
 #reveal{position:absolute;inset:0;z-index:20;display:none;place-items:center;overflow:hidden;cursor:pointer}
 #reveal.on{display:grid;animation:rvIn .7s ease-out}
 @keyframes rvIn{from{opacity:0}}
@@ -218,6 +242,10 @@ body.idle #timer .ctl{opacity:0}
     <div class="rd" id="tmRd"></div><div class="rn lumos gold" id="tmRn"></div><div class="how" id="tmHow"></div>
     <div class="dial"><svg viewBox="0 0 540 540" aria-hidden="true"><circle cx="270" cy="270" r="250" fill="rgba(10,7,4,.55)" stroke="rgba(255,236,190,.16)" stroke-width="20"/><circle class="arc" id="tmArc" cx="270" cy="270" r="250" fill="none" stroke="#e9b44c" stroke-width="20" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num" id="tmNum" role="timer"></div></div>
     <div class="ctl" id="tmCtl"></div></div>
+  <div id="hatView" aria-label="The Sorting Ceremony"><img class="hall" src="img/stone_wall.jpg" alt=""><div class="top"></div><div class="shade"></div>
+    <h1 class="lumos gold">The Sorting Ceremony</h1>
+    <canvas id="hatCv" width="1062" height="939" aria-hidden="true"></canvas><img id="hatStill" src="img/sorting_hat.webp" alt="The Sorting Hat">
+    <div id="hatTxt" aria-live="polite"></div><div id="hatCtl"></div></div>
   <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="parch" id="parch"></div></div>
   <button id="yuleBack" class="lumos"><span class="chevl"></span>House Cup</button>
   <button id="yuleSound" class="lumos" hidden>Turn sound on</button>
@@ -291,6 +319,7 @@ body.idle #timer .ctl{opacity:0}
     <div class="hscr" id="hScr"></div>
     <h2 class="lumos gold" style="margin-top:28px;font-size:36px">The Sorting</h2>
     <p>Tap Sort while the guest stands at the TV, and the Sorting Hat picks. Or tap a colour to place them by hand.</p>
+    <div class="hrow" style="grid-template-columns:1fr auto auto"><span class="nm">Call them up<small id="hCallNote"></small></span><button class="hb neg" id="hSkip">Skip</button><button class="hb" id="hCall">Call a name</button></div>
     <div class="guests" id="guests"></div>
     <div class="hrow" style="grid-template-columns:1fr auto;margin-top:14px"><span class="nm">Clear the Sorting<small>Empties every house so the Hat starts fresh; points stay</small></span><button class="hb neg" id="clearSort">Clear</button></div>
     <p style="margin-top:22px;font-size:18px">House animal icons by Lorc, Delapouite and contributors at game-icons.net, CC BY 3.0.</p>
@@ -336,17 +365,18 @@ function bannerSVG(h){
 }
 const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Rose','Mateo','Darren Sr','Jay'];
 const GAMES={
-  sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three goal cups up close, one Snitch cup far away',rules:['Each player gets one throw of the Quaffle.','Land it in any of the three goal cups to score.','Each house ends with one throw at the far Snitch cup.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 150']},
   trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Write every answer on its line. For lettered questions, just write A, B, C or D.','The Golden Snitch question comes last: wager 0 to 150 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','First Years · 20','N.E.W.T.s · 50']},
   goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 1 minute each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
 const MENU=[['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
+const HAT_LINES=false; // true puts the three lines under the Hat until a name is called
+const HAT_RULES=['When the Hat calls your name, come and stand at the TV.','The Hat chooses your house, your family for the night.','Earn points together. The top house wins the House Cup!'];
 const ROUNDS=[['Speak Freely','Say anything except the words on the slip'],['Silencio','Act it out, no sounds'],['One Word','You may say a single word']], TURN_MS=60000; // Goblet of Names timer
 const YT='_NV9CbClzOM';
 const PPG=5, GR=15, TOP_MAX=110;
 
 // ---------- state (saved on this laptop) ----------
-let S={scores:{gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0},houseOf:{},away:{},log:[]};
+let S={scores:{gryffindor:0,slytherin:0,ravenclaw:0,hufflepuff:0},houseOf:{},away:{},called:'',log:[]};
 try{ const s=JSON.parse(localStorage.getItem(window.DEMO?'housecup-demo':'housecup')); if(s&&s.scores) S=Object.assign(S,s); }catch(e){}
 let onSave=()=>{};
 const save=()=>{ try{ localStorage.setItem(window.DEMO?'housecup-demo':'housecup',JSON.stringify(S)); }catch(e){} onSave(); };
@@ -481,14 +511,21 @@ function hatOptions(g){
     if(fits(c2,he,hn,left.e,left.n,left.o)) out.push({k,w:Math.max(1,hi-cnt[i])}); });
   return out;
 }
-function clearSorting(){ S.houseOf={}; S.away={}; save(); renderGuests(); renderNames(); }
-function setAway(g,on){ if(!GUESTS.includes(g)||S.houseOf[g]) return; S.away=S.away||{}; if(on) S.away[g]=1; else delete S.away[g]; save(); }
+// Who the Hat calls next: anyone still waiting, fully at random.
+const toCall=()=>GUESTS.filter(g=>!S.houseOf[g]&&!(S.away||{})[g]&&!MAYBE.includes(g)); // maybe-guests are never called by surprise; sort them from the list
+function callNext(skip){ if(S.called&&!skip) return; // a double tap must not jump to another name
+  const left=toCall().filter(g=>g!==S.called); if(!left.length) return;
+  S.called=left[Math.floor(Math.random()*left.length)];
+  save(); renderHat(); }
+function dropCall(){ if(S.called&&(S.houseOf[S.called]||(S.away||{})[S.called])) S.called=''; }
+function clearSorting(){ S.called=''; S.houseOf={}; S.away={}; save(); renderGuests(); renderNames(); renderHat(); }
+function setAway(g,on){ if(!GUESTS.includes(g)||S.houseOf[g]) return; S.away=S.away||{}; if(on) S.away[g]=1; else delete S.away[g]; dropCall(); save(); renderHat(); }
 function hatSort(g){ if(!GUESTS.includes(g)||S.houseOf[g]) return; if(S.away&&S.away[g]){ delete S.away[g]; } let o=hatOptions(g);
   if(!o.length){ // hand placements broke the rules: fall back to the smallest houses
     const n=k=>GUESTS.filter(x=>S.houseOf[x]===k).length, m=Math.min(...HOUSES.map(h=>n(h.k))); o=HOUSES.filter(h=>n(h.k)===m).map(h=>({k:h.k,w:1})); }
   let r=Math.random()*o.reduce((a,x)=>a+x.w,0), k=o[o.length-1].k; for(const x of o){ if((r-=x.w)<0){ k=x.k; break; } }
   sortGuest(g,k); }
-function sortGuest(g,hk){ if(!GUESTS.includes(g)) return; S.houseOf[g]=S.houseOf[g]===hk?undefined:hk; save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); }
+function sortGuest(g,hk){ if(!GUESTS.includes(g)) return; S.houseOf[g]=S.houseOf[g]===hk?undefined:hk; dropCall(); save(); renderGuests(); renderNames(); if(S.houseOf[g]) queueReveal(g,S.houseOf[g]); renderHat(); }
 document.getElementById('guests').addEventListener('click',e=>{ const t=e.target.closest('[data-hat]'); if(t){ hatSort(t.dataset.hat); return; }
   const nc=e.target.closest('[data-nc]'); if(nc){ setAway(nc.dataset.nc,!(S.away||{})[nc.dataset.nc]); renderGuests(); return; } const b=e.target.closest('[data-g]'); if(b) sortGuest(b.dataset.g,b.dataset.h); });
 const toggleHost=()=>host.classList.toggle('on');
@@ -534,8 +571,8 @@ function setView(v,game){
   curView=v; curGame=v==='games'?game:'';
   menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
-  (v==='games'||v==='trivia'||v==='timer'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
-  rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); timerEl.classList.toggle('on',v==='timer'); if(v!=='timer') resetTimer(); renderTimer(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
+  (v==='games'||v==='trivia'||v==='timer'||v==='sorting'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
+  rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); timerEl.classList.toggle('on',v==='timer'); hatView.classList.toggle('on',v==='sorting'); renderHat(); hatPlay(); if(v!=='timer') resetTimer(); renderTimer(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
   if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
     ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt">${sealSVG(n)}<i>${l}</i></div>`; }).join('')}${game==='goblet'?'<button class="tb" id="openTimer" style="align-self:center">Go to the timer ›</button>':''}</div>`:''}
     ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<div style="text-align:center;margin-top:24px"><button class="tb" id="unsealTriv">Unseal the trivia</button></div>`):''}`;
@@ -587,9 +624,60 @@ function showReveal(name,hk){
   reveal.classList.remove('on'); void reveal.offsetWidth; reveal.classList.add('on');
   clearTimeout(rvTimer); rvTimer=setTimeout(nextReveal,8000);
 }
-function nextReveal(){ clearTimeout(rvTimer); const n=rq.shift(); if(n) showReveal(n[0],n[1]); else reveal.classList.remove('on'); }
+function nextReveal(){ clearTimeout(rvTimer); const n=rq.shift(); if(n) showReveal(n[0],n[1]); else { reveal.classList.remove('on'); renderHat(); hatPlay(); } }
 function queueReveal(name,hk){ rq.push([name,hk]); if(!reveal.classList.contains('on')) nextReveal(); }
 reveal.addEventListener('click',nextReveal);
+
+// ---------- The Sorting Ceremony ----------
+const hatView=document.getElementById('hatView'), hatTxt=document.getElementById('hatTxt'), hatCtl=document.getElementById('hatCtl');
+function renderHat(){ if(reveal.classList.contains('on')) return; // wait until the reveal is over
+  const c=S.called, left=toCall().length, any=GUESTS.some(g=>S.houseOf[g]);
+  const h=c?`<div><div class="cl">The Hat calls</div><div class="cn gold">${esc(c)}</div></div>`:!left&&any?`<div><div class="cl">Every guest has a house</div><div class="cn gold" style="font-size:92px">Let the games begin</div></div>`:HAT_LINES?`<div><ol>${HAT_RULES.map(r=>`<li><span>${r}</span></li>`).join('')}</ol></div>`:'';
+  hatView.classList.toggle('alone',!h); // nothing to read: no dark band at the bottom
+  if(hatTxt._h!==h){ hatTxt._h=h; hatTxt.innerHTML=h; }
+  hatCtl.innerHTML=c?`<button class="tb" data-act="sort">Sort ${esc(c)}</button>${left>1?'<button class="tb ghost" data-act="skip">Skip for now</button>':''}`:left?`<button class="tb" data-act="call">${any?'Call the next name':'Call a name'}</button>`:''; }
+const hatAct=a=>{ if(a==='sort') hatSort(S.called); else callNext(a==='skip'); };
+hatCtl.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b) hatAct(b.dataset.act); });
+addEventListener('keydown',e=>{ // space or Enter calls the next name, then sorts them
+  if(curView!=='sorting'||host.classList.contains('on')||reveal.classList.contains('on')||e.repeat||(e.key!==' '&&e.key!=='Enter')) return;
+  e.preventDefault(); hatAct(S.called?'sort':'call'); });
+// The Hat moves by bending its picture in a small shader: its folds turn, the brow lifts, the eyes narrow, the mouth
+// mutters and the tip sways. One loop is 16 seconds. If the shader can't run, the still picture shows instead.
+const HAT_LOOP=16, HAT_KEYS=[ // seconds, turn, lean, tip, brow left, brow right, eyes, mouth
+  [0,0,0,0,0,0,0,0],[1.2,-.9,-.5,-.3,.3,0,0,0],[3,-1,-.6,-.1,.8,.2,0,0],[3.3,-1,-.6,-.1,.8,.2,1,0],[3.6,-1,-.6,0,.6,.2,0,0],[5.4,.9,.5,.5,0,.5,0,0],
+  [7.4,1,.6,.3,.1,1,0,0],[8.6,.5,.2,.1,-.6,-.6,.5,0],[9.6,.1,0,0,-.8,-.8,.6,.7],[10,.1,0,0,-.7,-.8,.5,.1],[10.4,0,0,.1,-.6,-.7,.4,.9],[10.9,0,0,.1,-.6,-.4,.3,.2],[11.3,0,0,.1,-.3,-.2,.2,.7],
+  [12,0,0,.1,.5,.5,0,0],[13.2,-.3,-.1,-.4,.9,.9,0,0],[13.5,-.3,-.1,-.4,.8,.8,1,0],[13.8,-.3,-.1,-.3,.5,.5,0,0],[16,0,0,0,0,0,0,0]];
+function hatPose(t){ t%=HAT_LOOP; let i=0; while(HAT_KEYS[i+1][0]<=t) i++; const a=HAT_KEYS[i], b=HAT_KEYS[i+1], u=(t-a[0])/(b[0]-a[0]), e=u*u*(3-2*u); return a.slice(1).map((v,j)=>v+(b[j+1]-v)*e); }
+let hatDraw=null, hatRaf=0;
+(function(){ const cv=document.getElementById('hatCv'), img=new Image(), still=()=>{ hatDraw=null; hatView.classList.add('still'); };
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return still();
+  const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true}); if(!gl) return still();
+  cv.addEventListener('webglcontextlost',still); img.onerror=still;
+  img.onload=()=>{ try{
+    const sh=(k,src)=>{ const o=gl.createShader(k); gl.shaderSource(o,src); gl.compileShader(o); return o; }, pr=gl.createProgram();
+    gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 p;void main(){p=vec2((a.x+1.)*354.-60.,(1.-a.y)*313.-60.);gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 p;uniform sampler2D i;uniform float turn,lean,tip,bl,br,eye,mouth,breath; // p is in picture pixels, 588 x 547
+      float bump(vec2 q,vec2 c,vec2 r){vec2 d=(q-c)/r;return exp(-dot(d,d));}
+      void main(){ vec2 q=p; float up=clamp((440.-q.y)/440.,0.,1.2);
+        q.x-=lean*30.*up*up; q.y+=breath*4.*up;                                   // the cone leans and breathes, the brim stays put
+        float k=smoothstep(330.,500.,q.x)*(1.-smoothstep(110.,190.,q.y)); q.y+=tip*26.*k*k; // the tip bobs
+        float w=79.+(q.y-100.)*.31, u=clamp((q.x-285.)/w,-1.,1.), m=smoothstep(60.,170.,q.y)*(1.-smoothstep(340.,440.,q.y));
+        q.x-=turn*.26*w*(1.-u*u)*m;                                                // the face turns inside its outline
+        q.y+=bl*11.*bump(q,vec2(205.,208.),vec2(60.,34.))+br*11.*bump(q,vec2(350.,205.),vec2(60.,34.));
+        q.y+=(q.y-250.)*eye*.75*(bump(q,vec2(205.,250.),vec2(56.,26.))+bump(q,vec2(345.,250.),vec2(60.,28.)));
+        q.y-=(q.y-326.)*mouth*.55*bump(q,vec2(300.,326.),vec2(95.,30.));
+        vec2 t=(q+60.)/vec2(708.,627.); vec4 c=texture2D(i,t); gl_FragColor=(t.x<0.||t.y<0.||t.x>1.||t.y>1.)?vec4(0.):vec4(c.rgb*1.12,c.a); }`));
+    gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return still(); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const at=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true); gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(x=>gl.texParameteri(gl.TEXTURE_2D,x[0],x[1]));
+    const un=['turn','lean','tip','bl','br','eye','mouth','breath'].map(n=>gl.getUniformLocation(pr,n));
+    hatDraw=t=>{ [...hatPose(t),Math.sin(t*Math.PI/2)].forEach((v,j)=>gl.uniform1f(un[j],v)); gl.viewport(0,0,cv.width,cv.height); gl.drawArrays(gl.TRIANGLES,0,3); };
+    hatDraw(0); hatPlay(); }catch(e){ still(); } };
+  img.src='img/sorting_hat.webp'; })();
+function hatPlay(){ cancelAnimationFrame(hatRaf); if(!hatDraw||curView!=='sorting'||reveal.classList.contains('on')) return; // only runs while it can be seen
+  const f=ms=>{ if(!hatDraw||curView!=='sorting'||reveal.classList.contains('on')) return; hatDraw(ms/1000); hatRaf=requestAnimationFrame(f); }; hatRaf=requestAnimationFrame(f); }
+renderHat();
 
 // ---------- Goblet of Names timer ----------
 // One 1-minute turn at a time. Leaving the screen stops the turn; the round is kept.
@@ -674,7 +762,7 @@ function focusEl(b){ clearFocus(); if(b) b.classList.add('focus'); }
 const cur=()=>document.querySelector('nav button.focus,.menu button.focus');
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea')) return;
-  if(triv.classList.contains('on')||curView==='timer'||reveal.classList.contains('on')||host.classList.contains('on')) return;
+  if(triv.classList.contains('on')||curView==='timer'||curView==='sorting'||reveal.classList.contains('on')||host.classList.contains('on')) return;
   const k=e.key, wasIdle=document.body.classList.contains('idle'); if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(k)) return;
   e.preventDefault(); wake();
   if(yule.classList.contains('on')){ if(k==='Enter'||k===' '){ if(yuleBack.classList.contains('focus')){ yuleBack.classList.remove('focus'); yuleBack.click(); } } else yuleBack.classList.add('focus'); return; }
@@ -707,7 +795,7 @@ wake();
   // trivia steps for the phone: numbers and section names only, never question or answer text
   let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
     st.k==='wagerIntro'?{g:'Questions',l:'Snitch'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
-  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,away:S.away||{},trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,timer:{round:tmRound,left:tmNow(),run:!!tmEnd,label:tmLabel(),rounds:ROUNDS.map(r=>r[0])},
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,away:S.away||{},trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,hat:{called:S.called||'',left:toCall().length},timer:{round:tmRound,left:tmNow(),run:!!tmEnd,label:tmLabel(),rounds:ROUNDS.map(r=>r[0])},
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
     full?{trivSteps:STEP_LABELS,games:MENU.map(([k])=>({k,t:GAMES[k].t})),houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
@@ -722,8 +810,10 @@ wake();
         `<button class="${/^\d+$/.test(x.l)?'':'wide'}" data-step="${i}" aria-current="${on&&i===ts}">${x.l}</button>`).join('')).join(''); }
     document.getElementById('hTmGo').textContent=tmLabel(); document.getElementById('hTmReset').disabled=curView!=='timer';
     document.getElementById('hTmRounds').innerHTML=ROUNDS.map((r,i)=>`<button data-round="${i}" aria-current="${i===tmRound}">${r[0]}</button>`).join('');
+    const nx=S.called, lf=toCall().length; document.getElementById('hCall').textContent=nx?'Sort '+nx:'Call a name'; document.getElementById('hCall').disabled=!nx&&!lf; document.getElementById('hSkip').disabled=!nx||lf<2;
+    document.getElementById('hCallNote').textContent=nx?nx+' is up':lf?lf+' still to be called':'Everyone has been called';
     const cur=(v,g)=>curView===v&&(!g||curGame===g);
-    document.getElementById('hScr').innerHTML=`<button data-view="cup" aria-current="${cur('cup')}">House Cup</button>`+MENU.map(([k])=>`<button data-view="games" data-game="${k}" aria-current="${cur('games',k)}">${GAMES[k].t}</button>`).join('')+`<button data-view="timer" aria-current="${cur('timer')}">Goblet timer</button>`+
+    document.getElementById('hScr').innerHTML=`<button data-view="cup" aria-current="${cur('cup')}">House Cup</button><button data-view="sorting" aria-current="${cur('sorting')}">Sorting Hat</button>`+MENU.map(([k])=>`<button data-view="games" data-game="${k}" aria-current="${cur('games',k)}">${GAMES[k].t}</button>`).join('')+`<button data-view="timer" aria-current="${cur('timer')}">Goblet timer</button>`+
       (S.trivOpen?`<button data-view="trivia" aria-current="${cur('trivia')}">Trivia questions</button>`:'')+`<button data-view="yule" aria-current="${cur('yule')}">Yule Log</button>`; }
   onSave=()=>{ conns.forEach(c=>send(c)); renderDesk(); };
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
@@ -735,13 +825,14 @@ wake();
     else if(m.t==='hat') hatSort(String(m.g));
     else if(m.t==='away') setAway(String(m.g),!!m.on);
     else if(m.t==='clearSort') clearSorting();
+    else if(m.t==='call'){ if(curView!=='sorting'){ host.classList.remove('on'); setView('sorting'); } callNext(!!m.skip); }
     else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
       const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
       if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='timer'){ if(curView!=='timer'){ host.classList.remove('on'); setView('timer'); }
       if(Number.isInteger(m.round)) setRound(m.round); else timerCmd(m.a); }
     else if(m.t==='view'){ // phone picks what's on the TV: scores, a rules card, trivia, or the Yule Log
-      if(m.v==='cup'||m.v==='yule'||m.v==='timer'){ host.classList.remove('on'); setView(m.v); }
+      if(m.v==='cup'||m.v==='yule'||m.v==='timer'||m.v==='sorting'){ host.classList.remove('on'); setView(m.v); }
       else if(m.v==='games'&&Object.prototype.hasOwnProperty.call(GAMES,m.game)){ host.classList.remove('on'); setView('games',m.game); }
       else if(m.v==='trivia'&&S.trivOpen){ host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='ping'){} }
@@ -750,6 +841,8 @@ wake();
   document.getElementById('hExit').addEventListener('click',()=>apply({t:'triv',exit:1}));
   document.getElementById('hTrivGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) apply({t:'triv',to:+b.dataset.step}); });
   document.getElementById('hScr').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) apply({t:'view',v:b.dataset.view,game:b.dataset.game}); });
+  document.getElementById('hCall').addEventListener('click',()=>{ if(S.called) hatSort(S.called); else apply({t:'call'}); });
+  document.getElementById('hSkip').addEventListener('click',()=>apply({t:'call',skip:true}));
   document.getElementById('hTmGo').addEventListener('click',()=>apply({t:'timer',a:'toggle'}));
   document.getElementById('hTmReset').addEventListener('click',()=>apply({t:'timer',a:'reset'}));
   document.getElementById('hTmRounds').addEventListener('click',e=>{ const b=e.target.closest('[data-round]'); if(b) apply({t:'timer',round:+b.dataset.round}); });
@@ -778,7 +871,7 @@ wake();
 window.addEventListener('storage',e=>{ if(e.key!==(window.DEMO?'housecup-demo':'housecup')||!e.newValue) return;
   let n; try{ n=JSON.parse(e.newValue); }catch(_){ return; } if(!n||!n.scores) return;
   const was=Object.assign({},S.houseOf); Object.assign(S,n);
-  renderScores(); renderNames(); renderLog(); renderGuests(); renderSeal();
+  renderScores(); renderNames(); renderLog(); renderGuests(); renderSeal(); renderHat();
   HOUSES.forEach(h=>{ if(glasses[h.k]) setCount(glasses[h.k],Math.round((S.scores[h.k]||0)/PPG),false); });
   if(typeof ts!=='undefined'&&Number.isFinite(S.trivStep)) ts=S.trivStep; });
 
