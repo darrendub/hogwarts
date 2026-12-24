@@ -170,6 +170,27 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 </style>
 
 <style>
+/* Goblet of Names turn timer */
+#timer{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;padding-top:142px;text-align:center;background:rgba(5,3,2,.62);backdrop-filter:blur(16px) brightness(.7);-webkit-backdrop-filter:blur(16px) brightness(.7)}
+#timer.on{display:flex;animation:fade .35s}
+#timer .rd{font:700 34px/1 Cinzel,serif;color:#f3d58c;letter-spacing:.06em}
+#timer .rn{font-size:104px;line-height:1;margin-top:16px}
+#timer .how{font:italic 500 42px/1.2 "EB Garamond",serif;color:#fbf3df}
+#timer .dial{position:relative;width:540px;height:540px;margin-top:26px}
+#timer .dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 16px rgba(226,164,58,.45))}
+#timer .arc{transition:stroke .3s}
+#timer .num{position:absolute;inset:0;display:grid;place-items:center;font:700 270px/1 Cinzel,serif;color:#fff3cf;font-variant-numeric:lining-nums;text-shadow:0 6px 20px rgba(0,0,0,.7)}
+#timer.low .num{color:#ff8a70}
+#timer.low .arc{stroke:#e2442f}
+#timer.low.run .num{animation:beat 1s infinite}
+@keyframes beat{0%{transform:scale(1.07)}40%{transform:scale(1)}}
+#timer.done .num{font-size:150px;animation:zin .4s cubic-bezier(.2,.8,.2,1)}
+#timer .ctl{position:absolute;bottom:44px;left:0;right:0;display:flex;justify-content:center;gap:20px;transition:opacity .45s}
+body.idle #timer .ctl{opacity:0}
+#timer .ctl .tb.ghost{color:#f6eedb;box-shadow:inset 0 0 0 2px rgba(255,236,190,.45)}
+#timer .ctl .tb[aria-pressed=true]{background:#fff3d0;color:#2a1a0c;box-shadow:none}
+</style>
+<style>
 #reveal{position:absolute;inset:0;z-index:20;display:none;place-items:center;overflow:hidden;cursor:pointer}
 #reveal.on{display:grid;animation:rvIn .7s ease-out}
 @keyframes rvIn{from{opacity:0}}
@@ -193,6 +214,10 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 </style>
 <div id="reveal" role="dialog" aria-live="polite" aria-label="Sorting"></div>
   <div id="triv" role="dialog" aria-modal="true" aria-label="Wizarding Trivia"><div class="tq" id="tq"></div></div>
+  <div id="timer" role="dialog" aria-label="Goblet of Names timer">
+    <div class="rd" id="tmRd"></div><div class="rn lumos gold" id="tmRn"></div><div class="how" id="tmHow"></div>
+    <div class="dial"><svg viewBox="0 0 540 540" aria-hidden="true"><circle cx="270" cy="270" r="250" fill="rgba(10,7,4,.55)" stroke="rgba(255,236,190,.16)" stroke-width="20"/><circle class="arc" id="tmArc" cx="270" cy="270" r="250" fill="none" stroke="#e9b44c" stroke-width="20" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num" id="tmNum" role="timer"></div></div>
+    <div class="ctl" id="tmCtl"></div></div>
   <div class="overlay" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="parch" id="parch"></div></div>
   <button id="yuleBack" class="lumos"><span class="chevl"></span>House Cup</button>
   <button id="yuleSound" class="lumos" hidden>Turn sound on</button>
@@ -309,11 +334,12 @@ function bannerSVG(h){
 }
 const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Rose','Mateo','Darren Sr','Jay'];
 const GAMES={
-  sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
+  sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['When your name is called, come and stand at the TV.','The Sorting Hat picks your house, and the TV reveals it.','Find your housemates, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three goal cups up close, one Snitch cup far away',rules:['Each player gets one throw of the Quaffle.','Land it in any of the three goal cups to score.','Each house ends with one throw at the far Snitch cup.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 150']},
   trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Write every answer on its line. For lettered questions, just write A, B, C or D.','The Golden Snitch question comes last: wager 0 to 150 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','First Years · 20','N.E.W.T.s · 50']},
   goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 45 seconds each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
 const MENU=[['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
+const ROUNDS=[['Speak Freely','Say anything except the words on the slip'],['Silencio','Act it out, no sounds'],['One Word','You may say a single word']], TURN_MS=45000; // Goblet of Names timer
 const YT='_NV9CbClzOM';
 const PPG=5, GR=15, TOP_MAX=110;
 
@@ -505,11 +531,12 @@ function setView(v,game){
   curView=v; curGame=v==='games'?game:'';
   menu.classList.remove('open'); gamesBtn.setAttribute('aria-expanded','false');
   nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current','false'));
-  (v==='games'||v==='trivia'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
-  rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
+  (v==='games'||v==='trivia'||v==='timer'?gamesBtn:nav.querySelector(`[data-view="${v}"]`)).setAttribute('aria-current','true');
+  rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); timerEl.classList.toggle('on',v==='timer'); if(v!=='timer') resetTimer(); renderTimer(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
   if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
-    ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt">${sealSVG(n)}<i>${l}</i></div>`; }).join('')}</div>`:''}
+    ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt">${sealSVG(n)}<i>${l}</i></div>`; }).join('')}${game==='goblet'?'<button class="tb" id="openTimer" style="align-self:center">Go to the timer ›</button>':''}</div>`:''}
     ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<div style="text-align:center;margin-top:24px"><button class="tb" id="unsealTriv">Unseal the trivia</button></div>`):''}`;
+    const ot=document.getElementById('openTimer'); if(ot) ot.addEventListener('click',()=>setView('timer'));
     const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
     const ub=document.getElementById('unsealTriv'); if(ub) ub.addEventListener('click',()=>{ if(!ub.dataset.sure){ ub.dataset.sure='1'; ub.textContent='Tap again to unseal'; return; } setSeal(true); setView('games','trivia'); });
     }
@@ -560,6 +587,32 @@ function showReveal(name,hk){
 function nextReveal(){ clearTimeout(rvTimer); const n=rq.shift(); if(n) showReveal(n[0],n[1]); else reveal.classList.remove('on'); }
 function queueReveal(name,hk){ rq.push([name,hk]); if(!reveal.classList.contains('on')) nextReveal(); }
 reveal.addEventListener('click',nextReveal);
+
+// ---------- Goblet of Names timer ----------
+// One 45-second turn at a time. Leaving the screen stops the turn; the round is kept.
+const timerEl=document.getElementById('timer'); let tmRound=0, tmLeft=TURN_MS, tmEnd=0, tmTick=null, bellCtx=null; // tmEnd: when the running turn ends, 0 when stopped
+const tmNow=()=>tmEnd?Math.max(0,tmEnd-Date.now()):tmLeft;
+function stopTimer(left){ clearInterval(tmTick); tmTick=null; tmEnd=0; tmLeft=left; }
+function resetTimer(){ stopTimer(TURN_MS); }
+function audio(){ try{ bellCtx=bellCtx||new AudioContext(); if(bellCtx.state==='suspended') bellCtx.resume().catch(()=>{}); }catch(e){} } // silent until the laptop page has been clicked once
+function bell(){ if(!bellCtx||bellCtx.state!=='running') return; const t=bellCtx.currentTime;
+  [[392,.32,3.2],[784,.2,2.4],[1081,.12,1.6],[1568,.07,1]].forEach(([f,v,d])=>{ const o=bellCtx.createOscillator(), g=bellCtx.createGain(); o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(bellCtx.destination); o.start(t); o.stop(t+d); }); }
+function toggleTimer(){ if(tmEnd) stopTimer(tmNow()); else { audio(); tmEnd=Date.now()+(tmLeft||TURN_MS); tmTick=setInterval(()=>{ if(!tmNow()){ stopTimer(0); bell(); onSave(); } renderTimer(); },100); } renderTimer(); onSave(); }
+function setRound(n){ tmRound=Math.max(0,Math.min(ROUNDS.length-1,n)); resetTimer(); renderTimer(); onSave(); }
+function timerCmd(a){ if(a==='toggle') toggleTimer(); else if(a==='reset'){ resetTimer(); renderTimer(); onSave(); } }
+const tmLabel=()=>tmEnd?'Pause':tmLeft===TURN_MS?'Start':tmLeft?'Resume':'Start next turn';
+function renderTimer(){ const left=tmNow(), sec=Math.ceil(left/1000), put=(id,t)=>{ const e=document.getElementById(id); if(e.textContent!==t) e.textContent=t; };
+  put('tmRd',`Round ${tmRound+1} of ${ROUNDS.length}`); put('tmRn',ROUNDS[tmRound][0]); put('tmHow',ROUNDS[tmRound][1]); put('tmNum',sec?String(sec):'Time!');
+  const arc=document.getElementById('tmArc'); arc.style.strokeDashoffset=100-left/TURN_MS*100; arc.style.opacity=left?1:0;
+  timerEl.classList.toggle('low',sec<=10); timerEl.classList.toggle('run',!!tmEnd); timerEl.classList.toggle('done',!sec);
+  const ctl=ROUNDS.map((r,i)=>`<button class="tb ghost" data-round="${i}" aria-pressed="${i===tmRound}">${r[0]}</button>`).join('')+`<button class="tb" data-act="toggle">${tmLabel()}</button><button class="tb ghost" data-act="reset">Reset</button>`;
+  const c=document.getElementById('tmCtl'); if(c._h!==ctl){ c._h=ctl; c.innerHTML=ctl; } }
+document.getElementById('tmCtl').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; b.blur(); if(b.dataset.round) setRound(+b.dataset.round); else timerCmd(b.dataset.act); });
+addEventListener('keydown',e=>{ // space or Enter starts and pauses, left and right change the round
+  if(curView!=='timer'||host.classList.contains('on')||reveal.classList.contains('on')||e.repeat) return;
+  if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggleTimer(); } else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); setRound(tmRound+(e.key==='ArrowRight'?1:-1)); } });
+renderTimer();
 
 // ---------- trivia ----------
 let TB=null; try{ TB=JSON.parse(atob(window.__T.split('').reverse().join(''))); }catch(e){}
@@ -618,7 +671,7 @@ function focusEl(b){ clearFocus(); if(b) b.classList.add('focus'); }
 const cur=()=>document.querySelector('nav button.focus,.menu button.focus');
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea')) return;
-  if(triv.classList.contains('on')||reveal.classList.contains('on')||host.classList.contains('on')) return;
+  if(triv.classList.contains('on')||curView==='timer'||reveal.classList.contains('on')||host.classList.contains('on')) return;
   const k=e.key, wasIdle=document.body.classList.contains('idle'); if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(k)) return;
   e.preventDefault(); wake();
   if(yule.classList.contains('on')){ if(k==='Enter'||k===' '){ if(yuleBack.classList.contains('focus')){ yuleBack.classList.remove('focus'); yuleBack.click(); } } else yuleBack.classList.add('focus'); return; }
@@ -651,7 +704,7 @@ wake();
   // trivia steps for the phone: numbers and section names only, never question or answer text
   let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
     st.k==='wagerIntro'?{g:'Questions',l:'Snitch'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
-  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,away:S.away||{},trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,
+  const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,away:S.away||{},trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,timer:{round:tmRound,left:tmNow(),run:!!tmEnd,label:tmLabel(),rounds:ROUNDS.map(r=>r[0])},
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
     full?{trivSteps:STEP_LABELS,games:MENU.map(([k])=>({k,t:GAMES[k].t})),houses:HOUSES.map(h=>({k:h.k,n:h.n,glow:h.glow,c:h.c,dk:h.dk,acc:h.acc,light:!!h.light,emb:EMB[h.k]})),guests:GUESTS}:{});
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
@@ -665,7 +718,7 @@ wake();
       document.getElementById('hTrivGrid').innerHTML=['Questions','Marking'].filter(g=>STEP_LABELS.some(x=>x.g===g)).map(g=>`<span class="tg">${g}</span>`+STEP_LABELS.map((x,i)=>x.g!==g?'':
         `<button class="${/^\d+$/.test(x.l)?'':'wide'}" data-step="${i}" aria-current="${on&&i===ts}">${x.l}</button>`).join('')).join(''); }
     const cur=(v,g)=>curView===v&&(!g||curGame===g);
-    document.getElementById('hScr').innerHTML=`<button data-view="cup" aria-current="${cur('cup')}">House Cup</button>`+MENU.map(([k])=>`<button data-view="games" data-game="${k}" aria-current="${cur('games',k)}">${GAMES[k].t}</button>`).join('')+
+    document.getElementById('hScr').innerHTML=`<button data-view="cup" aria-current="${cur('cup')}">House Cup</button>`+MENU.map(([k])=>`<button data-view="games" data-game="${k}" aria-current="${cur('games',k)}">${GAMES[k].t}</button>`).join('')+`<button data-view="timer" aria-current="${cur('timer')}">Goblet timer</button>`+
       (S.trivOpen?`<button data-view="trivia" aria-current="${cur('trivia')}">Trivia questions</button>`:'')+`<button data-view="yule" aria-current="${cur('yule')}">Yule Log</button>`; }
   onSave=()=>{ conns.forEach(c=>send(c)); renderDesk(); };
   function apply(m){ if(!m||typeof m!=='object') return; const ok=k=>HOUSES.some(h=>h.k===k);
@@ -680,8 +733,10 @@ wake();
     else if(m.t==='triv'&&S.trivOpen){ if(m.exit){ setView('cup'); onSave(); return; }
       const n=Math.max(0,Math.min(STEPS.length-1,Number.isFinite(+m.to)?Math.round(+m.to):ts+(+m.d>0?1:+m.d<0?-1:0)));
       if(triv.classList.contains('on')){ ts=n; renderTriv(); } else { if(Number.isFinite(+m.to)) ts=n; host.classList.remove('on'); setView('trivia'); } }
+    else if(m.t==='timer'){ if(curView!=='timer'){ host.classList.remove('on'); setView('timer'); }
+      if(Number.isInteger(m.round)) setRound(m.round); else timerCmd(m.a); }
     else if(m.t==='view'){ // phone picks what's on the TV: scores, a rules card, trivia, or the Yule Log
-      if(m.v==='cup'||m.v==='yule'){ host.classList.remove('on'); setView(m.v); }
+      if(m.v==='cup'||m.v==='yule'||m.v==='timer'){ host.classList.remove('on'); setView(m.v); }
       else if(m.v==='games'&&Object.prototype.hasOwnProperty.call(GAMES,m.game)){ host.classList.remove('on'); setView('games',m.game); }
       else if(m.v==='trivia'&&S.trivOpen){ host.classList.remove('on'); setView('trivia'); } }
     else if(m.t==='ping'){} }
