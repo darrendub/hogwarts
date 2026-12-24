@@ -199,7 +199,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
     <p class="lede">Call a name, wait for them at the TV, then tap Sort. To put someone in a specific house, tap their name below and pick it.</p>
     <div id="callBox" class="panel act call" hidden><small id="callNote"></small><div id="callName" class="nowl"></div>
       <div class="row"><button class="gb grow" id="callGo"></button><button class="gb ghost" id="callSkip">Skip</button></div>
-      <div class="row"><button class="gb ghost grow" id="callPick">Choose the house myself</button></div>
+      <div class="row"><button class="gb ghost grow" id="callPick">Pick house</button><button class="gb ghost" id="callAway">Not coming</button></div>
       <div class="row picks" id="callHouses" hidden></div></div>
     <div id="guests"></div>
     <div class="row act reset"><button class="gb ghost" id="clearSort">Clear everyone's house</button></div>
@@ -340,7 +340,7 @@ function render(){
   $('callBox').hidden=!S.hat; // an older laptop page doesn't call names
   if(S.hat){ const c=S.hat.called, n=S.hat.left; $('callNote').textContent=c?'The Hat calls':n?`${n} still to be called`:'Everyone has been called'; $('callName').textContent=c; $('callName').hidden=!c;
     $('callGo').textContent=c?'Sort '+c:'Call a name'; $('callGo').disabled=!c&&!n; $('callSkip').hidden=!c||n<2;
-    if(picking!==c) picking=''; $('callPick').hidden=!c||!!picking; $('callHouses').hidden=!picking;
+    if(picking!==c) picking=''; $('callPick').hidden=!c||!!picking; $('callAway').hidden=!c; $('callHouses').hidden=!picking;
     if(picking) $('callHouses').innerHTML=H.map(h=>med(h,'',`data-h="${h.k}" aria-label="${esc(c)} to ${esc(h.n)}"`)).join(''); }
   $('trivSealed').hidden=!!S.trivOpen; $('trivCtl').hidden=!S.trivOpen;
   if(S.trivOpen&&T){ const n=S.trivStep|0, cur=T[n], nq=T.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
@@ -389,6 +389,7 @@ $('callGo').addEventListener('click',()=>{ if(!S||!S.hat||Date.now()-hatAt<1500)
   if(S.hat.called){ if(send({t:'hat',g:S.hat.called})) hatAt=Date.now(); } else if(send({t:'call'})) hatAt=Date.now(); });
 $('callPick').addEventListener('click',()=>{ picking=S.hat.called; render(); });
 $('callHouses').addEventListener('click',e=>{ const b=e.target.closest('[data-h]'); if(!b||!picking||S.houseOf[picking]||Date.now()-hatAt<1500) return; if(send({t:'sort',g:picking,h:b.dataset.h})) hatAt=Date.now(); });
+$('callAway').addEventListener('click',()=>{ if(S.hat.called) send({t:'away',g:S.hat.called,on:true}); });
 $('callSkip').addEventListener('click',()=>send({t:'call',skip:true}));
 function confirmTap(btn,label,go){ if(!btn.dataset.sure){ btn.dataset.sure='1'; const old=btn.textContent; btn.textContent=label;
     btn._t=setTimeout(()=>{ delete btn.dataset.sure; btn.textContent=old; if(S) render(); },4000); return; }
