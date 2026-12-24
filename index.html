@@ -277,7 +277,7 @@ body.idle #timer .ctl{opacity:0}
     <div class="hrow" style="grid-template-columns:1fr auto auto;border-top:0;padding-top:0"><span class="nm"></span><span class="sign" role="group" aria-label="Add or take away"><button class="hb" id="cPlus" aria-pressed="true" aria-label="Add points">+</button><button class="hb" id="cMinus" aria-pressed="false" aria-label="Take points away">−</button></span><button class="hb" id="cAdd">Add points</button></div>
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Undo last</span><button class="hb neg" id="undo">Undo</button></div>
     <div class="log" id="log"></div>
-    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Start the night<small>Sets every house back to 0</small></span><button class="hb neg" id="zero">Reset</button></div>
+    <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Start the night<small>Sets every house back to 0 and seals the trivia</small></span><button class="hb neg" id="zero">Reset</button></div>
     <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm">Trivia questions<small id="sealNote">Sealed, so nobody sees them early</small></span><button class="hb" id="seal">Unseal</button></div>
     <div id="hTriv" hidden>
       <div class="hrow" style="grid-template-columns:1fr auto auto"><span class="nm">On the TV now<small id="hTrivNow"></small></span><button class="hb" id="hBack">‹ Back</button><button class="hb" id="hNext">Next ›</button></div>
@@ -421,8 +421,8 @@ function draw(G,t){
   ctx.globalCompositeOperation='source-over';
 }
 let last=performance.now();
-function loop(t){ const dt=Math.min(32,t-last); last=t;
-  for(const G of Object.values(glasses)){ G.drip+=dt; if(G.queue>0&&G.drip>70){ G.drip=0; G.queue--; spawn(G,false); } Engine.update(G.engine,dt); draw(G,t); }
+function loop(t){ const dt=Math.min(32,t-last), n=Math.ceil(dt/17); last=t; // slow frames run as two short physics steps, or gems squeeze through the glass
+  for(const G of Object.values(glasses)){ G.drip+=dt; if(G.queue>0&&G.drip>70){ G.drip=0; G.queue--; spawn(G,false); } for(let i=0;i<n;i++) Engine.update(G.engine,dt/n); draw(G,t); }
   requestAnimationFrame(loop); }
 
 // ---------- scores ----------
@@ -449,8 +449,9 @@ document.getElementById('cHouse').innerHTML=HOUSES.map(h=>`<option value="${h.k}
 let cNeg=false; const cSign=n=>{ cNeg=n; document.getElementById('cPlus').setAttribute('aria-pressed',!n); document.getElementById('cMinus').setAttribute('aria-pressed',n); document.getElementById('cAdd').textContent=n?'Take points':'Add points'; };
 document.getElementById('cPlus').addEventListener('click',()=>cSign(false)); document.getElementById('cMinus').addEventListener('click',()=>cSign(true));
 document.getElementById('cAdd').addEventListener('click',()=>{ const v=Math.abs(parseInt(document.getElementById('cAmt').value,10)); if(!v) return; award(document.getElementById('cHouse').value,cNeg?-v:v); document.getElementById('cAmt').value=''; cSign(false); });
-function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; save(); renderScores(); renderLog(); }
-document.getElementById('zero').addEventListener('click',resetAll);
+function resetAll(){ HOUSES.forEach(h=>{ S.scores[h.k]=0; if(glasses[h.k]) setCount(glasses[h.k],0,false); }); S.log=[]; S.trivStep=0; ts=0; setSeal(false); renderScores(); renderLog(); setView('cup'); } // also seals the trivia and puts the House Cup back on the TV
+document.getElementById('zero').addEventListener('click',e=>{ const b=e.currentTarget; if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Sure?'; b._t=setTimeout(()=>{ delete b.dataset.sure; b.textContent='Reset'; },4000); return; }
+  clearTimeout(b._t); delete b.dataset.sure; b.textContent='Reset'; resetAll(); });
 document.getElementById('clearSort').addEventListener('click',e=>{ const b=e.currentTarget; if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Sure?'; b._t=setTimeout(()=>{ delete b.dataset.sure; b.textContent='Clear'; },4000); return; }
   clearTimeout(b._t); delete b.dataset.sure; b.textContent='Clear'; clearSorting(); });
 function renderLog(){ document.getElementById('log').textContent=S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`).join('  ·  ')||'No points yet'; }
