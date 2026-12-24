@@ -196,7 +196,7 @@ body.idle #timer .ctl{opacity:0}
 #hatView.on{display:block;animation:fade .35s}
 #hatView .hall{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #hatView .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 72%,rgba(10,6,3,.8) 84%,rgba(8,5,3,.92) 100%);transition:opacity .8s}#hatView.alone .shade{opacity:0}
-#hatView .top{position:absolute;inset:0;background:radial-gradient(ellipse 25% 5.5% at 49% 78.5%,rgba(0,0,0,.85),rgba(0,0,0,.45) 60%,transparent),linear-gradient(180deg,rgba(8,6,10,.86) 0%,rgba(8,6,10,.74) 9%,transparent 21%)} /* the Hat's shadow on the shelf, and a dark band behind the title */
+#hatView .top{position:absolute;inset:0;background:radial-gradient(ellipse 34% 40% at 50% 46%,rgba(8,5,3,.42),transparent 75%),linear-gradient(180deg,rgba(6,8,22,.5) 0%,transparent 22%)} /* sets the Hat and the title off from the hall */
 #hatView h1{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-size:80px;line-height:1;letter-spacing:.04em;transition:opacity .45s}
 body:not(.idle) #hatView h1{opacity:0} /* the tab bar sits here while it's showing */
 #hatCv,#hatStill{position:absolute;left:526px;top:108px;width:868px;height:768px}
@@ -242,7 +242,7 @@ body.idle #hatCtl{opacity:0;pointer-events:none}
     <div class="rd" id="tmRd"></div><div class="rn lumos gold" id="tmRn"></div><div class="how" id="tmHow"></div>
     <div class="dial"><svg viewBox="0 0 540 540" aria-hidden="true"><circle cx="270" cy="270" r="250" fill="rgba(10,7,4,.55)" stroke="rgba(255,236,190,.16)" stroke-width="20"/><circle class="arc" id="tmArc" cx="270" cy="270" r="250" fill="none" stroke="#e9b44c" stroke-width="20" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div class="num" id="tmNum" role="timer"></div></div>
     <div class="ctl" id="tmCtl"></div></div>
-  <div id="hatView" aria-label="The Sorting Ceremony"><img class="hall" src="img/stone_wall.jpg" alt=""><div class="top"></div><div class="shade"></div>
+  <div id="hatView" aria-label="The Sorting Ceremony"><img class="hall" src="img/sorting_hall.jpg" alt=""><div class="top"></div><div class="shade"></div>
     <h1 class="lumos gold">The Sorting Ceremony</h1>
     <canvas id="hatCv" width="1062" height="939" aria-hidden="true"></canvas><img id="hatStill" src="img/sorting_hat.webp" alt="The Sorting Hat">
     <div id="hatTxt" aria-live="polite"></div><div id="hatCtl"></div></div>
