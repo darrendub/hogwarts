@@ -138,7 +138,8 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 .scr button[aria-current=true] i{color:#4a3315}
 .chip[aria-current=true]{color:#2a1a0c;background:linear-gradient(#f8e1a0,#c99442);box-shadow:0 2px 0 #6e4c1c}
 /* Goblet of Names timer */
-.tm{display:grid;gap:12px;margin:10px 0 0}
+.tm{display:grid;gap:12px;margin:0}
+.tm small{text-align:center}
 #tmNum{font:700 64px/1 Cinzel,serif;color:#fff3cf;text-align:center}
 #tmNum.low{color:#ff8a70}
 .tm .seg{grid-template-columns:repeat(3,1fr)}
@@ -213,10 +214,11 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
     <h2 class="lumos gold">On the TV</h2>
     <p class="lede">Tap to put it on the TV. Rules stay up until you pick something else.</p>
     <div class="tg">Scores</div><div class="scr act" id="scrMain"></div>
+    <div id="tmBox" hidden><div class="tg">Goblet of Names timer</div>
+      <div class="panel act tm"><div id="tmNum"></div><div class="seg" id="tmRounds"></div>
+        <div class="row"><button class="gb grow" id="tmGo"></button><button class="gb ghost" id="tmReset">Reset</button></div>
+        <small id="tmNote">Start puts the timer on the TV.</small></div></div>
     <div class="tg">Rules</div><div class="scr act" id="scrRules"></div>
-    <div id="tmBox" hidden><div class="tg">Goblet of Names timer</div><div class="scr act" id="scrTimer"></div>
-      <div class="panel act tm" id="tmCtl" hidden><div id="tmNum"></div><div class="seg" id="tmRounds"></div>
-        <div class="row"><button class="gb grow" id="tmGo"></button><button class="gb ghost" id="tmReset">Reset</button></div></div></div>
     <div class="tg">Ambience</div><div class="scr act" id="scrYule"></div>
   </section>
 
@@ -340,9 +342,8 @@ function render(){
   const on=(v,g)=>S.view===v&&(!g||S.game===g), on_=(v,g)=>on(v,g)?'<i>On now</i>':'';
   $('scrMain').innerHTML=`<button data-view="cup" aria-current="${on('cup')}">House Cup${on_('cup')}</button>`+(S.trivOpen?`<button data-view="trivia" aria-current="${on('trivia')}">Trivia questions${on_('trivia')}</button>`:'');
   $('scrRules').innerHTML=GM.map(g=>`<button data-view="games" data-game="${esc(g.k)}" aria-current="${on('games',g.k)}">${esc(g.t)}${on_('games',g.k)}</button>`).join('');
-  $('tmBox').hidden=!S.timer; $('tmCtl').hidden=!on('timer');
-  if(S.timer){ $('scrTimer').innerHTML=`<button data-view="timer" aria-current="${on('timer')}">45-second timer${on_('timer')}</button>`;
-    $('tmRounds').innerHTML=S.timer.rounds.map((r,i)=>`<button data-round="${i}" aria-pressed="${i===S.timer.round}">${esc(r)}</button>`).join(''); $('tmGo').textContent=S.timer.label; tmShow(); }
+  $('tmBox').hidden=!S.timer; $('tmNote').hidden=on('timer'); $('tmReset').disabled=!on('timer');
+  if(S.timer){ $('tmRounds').innerHTML=S.timer.rounds.map((r,i)=>`<button data-round="${i}" aria-pressed="${i===S.timer.round}">${esc(r)}</button>`).join(''); $('tmGo').textContent=S.timer.label; tmShow(); }
   $('scrYule').innerHTML=`<button data-view="yule" aria-current="${on('yule')}">Yule Log${on_('yule')}</button>`;
 }
 $('tab-tv').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) send({t:'view',v:b.dataset.view,game:b.dataset.game}); });

@@ -284,6 +284,8 @@ body.idle #timer .ctl{opacity:0}
       <div class="hchips" id="hTrivGrid"></div>
       <div class="hrow" style="grid-template-columns:1fr auto"><span class="nm"></span><button class="hb" id="hExit">Back to House Cup</button></div>
     </div>
+    <div class="hrow" style="grid-template-columns:1fr auto auto"><span class="nm">Goblet timer<small>1-minute turns; Start puts it on the TV</small></span><button class="hb" id="hTmGo">Start</button><button class="hb neg" id="hTmReset">Reset</button></div>
+    <div class="hscr" id="hTmRounds" style="grid-template-columns:repeat(3,1fr);padding-bottom:12px"></div>
     <h2 class="lumos gold" style="margin-top:28px;font-size:36px">On the TV</h2>
     <p>Pick what the TV shows.</p>
     <div class="hscr" id="hScr"></div>
@@ -334,12 +336,12 @@ function bannerSVG(h){
 }
 const GUESTS=['Darren','Sophia','Ittai','Kendra','Sarah W.','Gail','Maya','Scott','Luis','Sarah H.','Sandra','Gilbert','Kevin','Rose','Mateo','Darren Sr','Jay'];
 const GAMES={
-  sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['When your name is called, come and stand at the TV.','The Sorting Hat picks your house, and the TV reveals it.','Find your housemates, and cheer for your house!'],pts:[]},
+  sorting:{t:'The Sorting',lede:'Your house is your team for the night',rules:['Our three Harry Potter experts draw first from the small bowl.','Everyone else pulls a pin from the Sorting Hat.','Wear your pin, and cheer for your house!'],pts:[]},
   quidditch:{t:'Mini Quidditch',lede:'Three goal cups up close, one Snitch cup far away',rules:['Each player gets one throw of the Quaffle.','Land it in any of the three goal cups to score.','Each house ends with one throw at the far Snitch cup.','Throw from the closer line or a chair if you like.'],pts:['Goal · 10','Snitch · 150']},
   trivia:{t:'Wizarding Trivia',lede:'Huddle with your house and answer on your sheet',rules:['Write every answer on its line. For lettered questions, just write A, B, C or D.','The Golden Snitch question comes last: wager 0 to 150 points before you see it.','Swap sheets with another house to mark.','No phones. Magic only.'],pts:['For Muggles · 10','First Years · 20','N.E.W.T.s · 50']},
-  goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 45 seconds each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
+  goblet:{t:'The Goblet of Names',lede:'Write three Harry Potter people, places or things on parchment',rules:['Houses take turns, 1 minute each. One player gives clues, their house guesses.','Round 1, Speak Freely: say anything except the words on the slip.','Round 2, Silencio: act it out, no sounds.','Round 3, One Word: you may say a single word.','Pass, and the slip goes back in the Goblet.'],pts:['Each slip · 5']}};
 const MENU=[['quidditch','Mini Quidditch'],['trivia','Wizarding Trivia'],['goblet','Goblet of Names']];
-const ROUNDS=[['Speak Freely','Say anything except the words on the slip'],['Silencio','Act it out, no sounds'],['One Word','You may say a single word']], TURN_MS=45000; // Goblet of Names timer
+const ROUNDS=[['Speak Freely','Say anything except the words on the slip'],['Silencio','Act it out, no sounds'],['One Word','You may say a single word']], TURN_MS=60000; // Goblet of Names timer
 const YT='_NV9CbClzOM';
 const PPG=5, GR=15, TOP_MAX=110;
 
@@ -589,7 +591,7 @@ function queueReveal(name,hk){ rq.push([name,hk]); if(!reveal.classList.contains
 reveal.addEventListener('click',nextReveal);
 
 // ---------- Goblet of Names timer ----------
-// One 45-second turn at a time. Leaving the screen stops the turn; the round is kept.
+// One 1-minute turn at a time. Leaving the screen stops the turn; the round is kept.
 const timerEl=document.getElementById('timer'); let tmRound=0, tmLeft=TURN_MS, tmEnd=0, tmTick=null, bellCtx=null; // tmEnd: when the running turn ends, 0 when stopped
 const tmNow=()=>tmEnd?Math.max(0,tmEnd-Date.now()):tmLeft;
 function stopTimer(left){ clearInterval(tmTick); tmTick=null; tmEnd=0; tmLeft=left; }
@@ -717,6 +719,8 @@ wake();
       document.getElementById('hBack').disabled=ts<=0; document.getElementById('hNext').disabled=ts>=STEPS.length-1;
       document.getElementById('hTrivGrid').innerHTML=['Questions','Marking'].filter(g=>STEP_LABELS.some(x=>x.g===g)).map(g=>`<span class="tg">${g}</span>`+STEP_LABELS.map((x,i)=>x.g!==g?'':
         `<button class="${/^\d+$/.test(x.l)?'':'wide'}" data-step="${i}" aria-current="${on&&i===ts}">${x.l}</button>`).join('')).join(''); }
+    document.getElementById('hTmGo').textContent=tmLabel(); document.getElementById('hTmReset').disabled=curView!=='timer';
+    document.getElementById('hTmRounds').innerHTML=ROUNDS.map((r,i)=>`<button data-round="${i}" aria-current="${i===tmRound}">${r[0]}</button>`).join('');
     const cur=(v,g)=>curView===v&&(!g||curGame===g);
     document.getElementById('hScr').innerHTML=`<button data-view="cup" aria-current="${cur('cup')}">House Cup</button>`+MENU.map(([k])=>`<button data-view="games" data-game="${k}" aria-current="${cur('games',k)}">${GAMES[k].t}</button>`).join('')+`<button data-view="timer" aria-current="${cur('timer')}">Goblet timer</button>`+
       (S.trivOpen?`<button data-view="trivia" aria-current="${cur('trivia')}">Trivia questions</button>`:'')+`<button data-view="yule" aria-current="${cur('yule')}">Yule Log</button>`; }
@@ -745,6 +749,9 @@ wake();
   document.getElementById('hExit').addEventListener('click',()=>apply({t:'triv',exit:1}));
   document.getElementById('hTrivGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) apply({t:'triv',to:+b.dataset.step}); });
   document.getElementById('hScr').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b) apply({t:'view',v:b.dataset.view,game:b.dataset.game}); });
+  document.getElementById('hTmGo').addEventListener('click',()=>apply({t:'timer',a:'toggle'}));
+  document.getElementById('hTmReset').addEventListener('click',()=>apply({t:'timer',a:'reset'}));
+  document.getElementById('hTmRounds').addEventListener('click',e=>{ const b=e.target.closest('[data-round]'); if(b) apply({t:'timer',round:+b.dataset.round}); });
   renderDesk();
   function later(){ clearTimeout(retry); retry=setTimeout(start,5000); }
   function start(){
