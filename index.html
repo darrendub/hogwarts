@@ -153,6 +153,9 @@ body.idle #yuleBack{opacity:0!important;pointer-events:none}
 .tq .opts{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
 .tq .opt{display:flex;align-items:center;gap:22px;font:500 44px/1.15 "EB Garamond",serif;padding:16px 22px;border-radius:12px;background:rgba(91,20,20,.07);box-shadow:inset 0 0 0 2px rgba(91,20,20,.25)}
 .tq .opt b{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#5b1414;color:#fbeedd;font:700 36px Cinzel,serif}
+.tq .opt.right{background:#2f6b3a;color:#fbf6ec;box-shadow:inset 0 0 0 3px #e2a43a,0 6px 18px rgba(0,0,0,.35);font-weight:700}
+.tq .opt.right b{background:#fbeedd;color:#2f6b3a}
+.tq .opt.wrong{opacity:.38}
 .tq .write{margin-top:10px;font:italic 500 44px "EB Garamond",serif;color:#4a2e16;border-bottom:3px solid #5b1414;padding-bottom:70px}
 .tq .big{font-size:120px;color:#5b1414;text-align:center;margin:10px 0}
 .tq .ctr{display:flex;justify-content:space-between;margin-top:auto;padding-top:20px}
@@ -331,7 +334,7 @@ body.idle #hatCtl{opacity:0;pointer-events:none}
 
 <script src="matter.min.js"></script>
 <script>window.DEMO=/[?&]demo\b/.test(location.search); // ?demo: made-up questions and separate scores, for testing
-document.write('<script src="'+(window.DEMO?'trivia-demo.js':'trivia.js')+'"><\/script>');</script>
+document.write('<script src="'+(window.DEMO?'trivia-demo.js':'trivia.js')+'"><\/script>'+(window.DEMO?'':'<script src="trivia2.js"><\/script>'));</script>
 <script src="lib/peerjs.min.js"></script>
 <script>
 {
@@ -582,9 +585,10 @@ function setView(v,game){
   rules.classList.toggle('on',v==='games'); triv.classList.toggle('on',v==='trivia'); if(v==='trivia') renderTriv(); timerEl.classList.toggle('on',v==='timer'); hatView.classList.toggle('on',v==='sorting'); renderHat(); hatPlay(); if(v!=='timer') resetTimer(); renderTimer(); yule.classList.toggle('on',v==='yule'); nav.style.opacity=v==='yule'?0:1; yuleBack.classList.toggle('on',v==='yule'); nav.style.pointerEvents=v==='yule'?'none':'';
   if(v==='games'){ const g=GAMES[game]; parch.innerHTML=`    <h2 class="lumos" id="rulesTitle">${g.t}</h2><p class="lede">${g.lede}</p><ol>${g.rules.map(r=>`<li>${r}</li>`).join('')}</ol>
     ${g.pts.length?`<div class="pts">${g.pts.map(p=>{ const [l,n]=p.split(' · '); return `<div class="pt">${sealSVG(n)}<i>${l}</i></div>`; }).join('')}${game==='goblet'?'<button class="tb" id="openTimer" style="align-self:center">Go to the timer ›</button>':''}</div>`:''}
-    ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button></div>`:`<div style="text-align:center;margin-top:24px"><button class="tb" id="unsealTriv">Unseal the trivia</button></div>`):''}`;
+    ${game==='trivia'?(S.trivOpen?`<div style="text-align:center;margin-top:28px"><button class="tb" id="beginTriv">Begin the trivia ›</button>${QS2.length?'<button class="tb" id="beginR2" style="margin-left:24px">Round two ›</button>':''}</div>`:`<div style="text-align:center;margin-top:24px"><button class="tb" id="unsealTriv">Unseal the trivia</button></div>`):''}`;
     const ot=document.getElementById('openTimer'); if(ot) ot.addEventListener('click',()=>setView('timer'));
-    const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>setView('trivia'));
+    const bt=document.getElementById('beginTriv'); if(bt) bt.addEventListener('click',()=>{ if(ts>=R2) ts=0; setView('trivia'); });
+    const b2=document.getElementById('beginR2'); if(b2) b2.addEventListener('click',()=>{ if(ts<R2) ts=R2; setView('trivia'); });
     const ub=document.getElementById('unsealTriv'); if(ub) ub.addEventListener('click',()=>{ if(!ub.dataset.sure){ ub.dataset.sure='1'; ub.textContent='Tap again to unseal'; return; } setSeal(true); setView('games','trivia'); });
     }
   if(v==='yule' && !yule.querySelector('iframe') && location.protocol!=='about:'){ // browsers only let video start with sound after someone has clicked or pressed a key on this page;
@@ -718,12 +722,15 @@ const QS=TB?TB.questions:[], N=QS.length, KEYPAGE=4, KPAGES=Math.ceil(N/KEYPAGE)
 // steps: one per question, an extra wager intro before the final, then the answer key pages
 const PR=[{type:'mc',q:'Which platform does the Hogwarts Express leave from?',opts:['9¾','7½','10','3'],ans:0},{type:'open',q:"What is the name of the Weasley twins' joke shop?",ans:"Weasleys' Wizard Wheezes"}];
 const STEPS=[]; /* practice questions removed at Darren's request */ QS.forEach((q,i)=>{ if(q.type==='wager') STEPS.push({k:'wagerIntro',i}); STEPS.push({k:'q',i}); }); STEPS.push({k:'keyIntro'}); for(let p=0;p<KPAGES;p++) STEPS.push({k:'key',p});
+// Round two: no paper. Houses hold up 1 to 4 fingers and the answer follows each question. Its steps come after round one's, so saved steps still match.
+let TB2=null; try{ TB2=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(window.__T2.split('').reverse().join('')),c=>c.charCodeAt(0)))); }catch(e){}
+const QS2=TB2?TB2.questions:[], R2=STEPS.length; if(QS2.length) STEPS.push({k:'r2Intro'}); QS2.forEach((q,i)=>STEPS.push({k:'r2q',i},{k:'r2a',i}));
 let ts=Math.min(S.trivStep||0,STEPS.length-1);
 const L='ABCD';
 function renderTriv(){
   if(!TB){ tq.innerHTML='<p class="q">The trivia questions did not load.</p>'; return; }
   const st=STEPS[ts]; S.trivStep=ts; save(); let body='';
-  const ctr=`<div class="ctr"><button class="tb ghost" id="tPrev" ${ts===0?'disabled':''}>‹ Back</button><button class="tb ghost" id="tExit">House Cup</button><button class="tb" id="tNext" ${ts===STEPS.length-1?'disabled':''}>Next ›</button></div>`;
+  const ctr=`<div class="ctr"><button class="tb ghost" id="tPrev" ${ts===0?'disabled':''}>‹ Back</button><button class="tb ghost" id="tExit">House Cup</button><button class="tb" id="tNext" ${ts===STEPS.length-1?'disabled':''}>${st.k==='r2q'?'Show answer':'Next'} ›</button></div>`;
   if(st.k==='p'){ const q=PR[st.i];
     body=`<div class="top"><span>Practice ${st.i+1} · fill in P${st.i+1} on your sheet</span><span class="badge">Practice · 0</span></div><div class="q">${esc(q.q)}</div>`+
       (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`:`<div class="write">Write your answer on your sheet</div>`);
@@ -735,6 +742,14 @@ function renderTriv(){
     body=`<div class="top"><span>Question ${num} of ${N}</span>${badge}</div><div class="q">${esc(q.q)}</div>`+
       (q.type==='mc'?`<div class="opts">${q.opts.map((o,j)=>`<div class="opt"><b>${L[j]}</b>${esc(o)}</div>`).join('')}</div>`
                     :`<div class="write">Write your answer on your sheet${q.type==='wager'?' · then double-check your wager':''}</div>`);
+  } else if(st.k==='r2Intro'){
+    body=`<div class="top"><span>Wizarding Trivia</span><span class="badge">No paper</span></div>
+      <div class="big lumos" style="margin-top:44px">Round Two</div>
+      <div class="q" style="text-align:center;font-size:50px;margin:20px 0 0">Huddle with your house. On “Wands up!”, hold up 1, 2, 3 or 4 fingers for your answer.</div>
+      <div class="q" style="text-align:center;font-size:44px;font-weight:500">${QS2.length} questions. The last one is worth ${QS2[QS2.length-1].pts} points.</div>`;
+  } else if(st.k==='r2q'||st.k==='r2a'){ const q=QS2[st.i], show=st.k==='r2a';
+    body=`<div class="top"><span>Round Two · ${show?'Answer':'Question'} ${st.i+1} of ${QS2.length}</span><span class="tseal">${sealSVG(q.pts)}</span></div><div class="q">${esc(q.q)}</div>
+      <div class="opts">${q.opts.map((o,j)=>`<div class="opt${show?(j===q.ans?' right':' wrong'):''}"><b>${j+1}</b>${esc(o)}</div>`).join('')}</div>`;
   } else if(st.k==='wagerIntro'){
     body=`<div class="top"><span>The Golden Snitch Question</span><span class="badge">Golden Snitch</span></div>
       <div class="q" style="text-align:center;margin-top:60px">Before you see the question, write your wager on your sheet.</div>
@@ -800,7 +815,7 @@ wake();
   const setStatus=()=>{ const n=[...conns].filter(c=>c.open).length; statusEl.classList.toggle('live',n>0);
     statusEl.textContent=n?`Phone connected${n>1?' ('+n+')':''}`:taken?'Another House Cup tab has the phone link · close it':(peer&&peer.open?'Waiting for your phone':'Phone link offline · points still save here'); };
   // trivia steps for the phone: numbers and section names only, never question or answer text
-  let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
+  let qn=0; const STEP_LABELS=STEPS.map(st=>st.k==='r2Intro'?{g:'Round two',l:'Start'}:st.k==='r2q'?{g:'Round two',l:String(st.i+1)}:st.k==='r2a'?{g:'Round two',l:String(st.i+1),a:1,pts:QS2[st.i].pts}:st.k==='p'?{g:'Practice',l:'P'+(st.i+1)}:st.k==='pAns'?{g:'Practice',l:'Answers'}:
     st.k==='wagerIntro'?{g:'Questions',l:'Snitch'}:st.k==='q'?{g:'Questions',l:String(++qn)}:st.k==='keyIntro'?{g:'Marking',l:'Swap'}:{g:'Marking',l:'Key '+(st.p+1)});
   const snapshot=full=>Object.assign({t:'state',scores:S.scores,houseOf:S.houseOf,away:S.away||{},trivOpen:!!S.trivOpen,canUndo:S.log.length>0,demo:!!window.DEMO,trivStep:ts,trivOn:triv.classList.contains('on'),view:curView,game:curGame,hat:{called:S.called||'',left:toCall().length},timer:{round:tmRound,left:tmNow(),run:!!tmEnd,label:tmLabel(),rounds:ROUNDS.map(r=>r[0])},
     log:S.log.slice(0,3).map(e=>`${e.d>0?'+':''}${e.d} ${HOUSES.find(h=>h.k===e.k).n}`)},
@@ -808,13 +823,13 @@ wake();
   const send=(c,full)=>{ try{ if(c.open) c.send(snapshot(full)); }catch(e){} };
   // laptop desk: trivia remote and TV switcher, same as the phone (step labels only, never question text)
   const nq=STEP_LABELS.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
-  const longL=x=>!x?'':x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
+  const longL=x=>!x?'':x.g==='Round two'?(x.l==='Start'?'Round two':`Round two · ${x.a?'A':'Q'}${x.l}`):x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
   function renderDesk(){ const on=triv.classList.contains('on');
     document.getElementById('hTriv').hidden=!S.trivOpen;
     if(S.trivOpen){ document.getElementById('hTrivNow').textContent=on?longL(STEP_LABELS[ts]):'House Cup';
       document.getElementById('hBack').disabled=ts<=0; document.getElementById('hNext').disabled=ts>=STEPS.length-1;
-      document.getElementById('hTrivGrid').innerHTML=['Questions','Marking'].filter(g=>STEP_LABELS.some(x=>x.g===g)).map(g=>`<span class="tg">${g}</span>`+STEP_LABELS.map((x,i)=>x.g!==g?'':
-        `<button class="${/^\d+$/.test(x.l)?'':'wide'}" data-step="${i}" aria-current="${on&&i===ts}">${x.l}</button>`).join('')).join(''); }
+      document.getElementById('hTrivGrid').innerHTML=['Questions','Marking','Round two'].filter(g=>STEP_LABELS.some(x=>x.g===g)).map(g=>`<span class="tg">${g}</span>`+STEP_LABELS.map((x,i)=>x.g!==g||x.a?'':
+        `<button class="${/^\d+$/.test(x.l)?'':'wide'}" data-step="${i}" aria-current="${on&&i===(STEP_LABELS[ts].a?ts-1:ts)}">${x.l}</button>`).join('')).join(''); }
     document.getElementById('hTmGo').textContent=tmLabel(); document.getElementById('hTmReset').disabled=curView!=='timer';
     document.getElementById('hTmRounds').innerHTML=ROUNDS.map((r,i)=>`<button data-round="${i}" aria-current="${i===tmRound}">${r[0]}</button>`).join('');
     const nx=S.called, lf=toCall().length; document.getElementById('hCall').textContent=nx?'Sort '+nx:'Call a name'; document.getElementById('hCall').disabled=!nx&&!lf; document.getElementById('hSkip').disabled=!nx||lf<2;

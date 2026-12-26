@@ -161,6 +161,7 @@ input,.amt{font:700 22px Cinzel,serif;padding:0 14px;border-radius:12px;border:0
 .guest .notcoming{all:unset;cursor:pointer;display:block;margin-top:4px;font:400 14px Lumos,serif;color:#e8b4a8;text-decoration:underline;text-underline-offset:3px}
 .guest .med{width:46px;height:46px;opacity:.32}
 .guest .med[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 3px #fff3cf}
+.got{justify-content:space-evenly;margin:12px 0 2px}.got .med{width:66px;height:66px;opacity:.55}.got .med[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 2px #e9c46a,0 0 0 4px #fff3cf}
 
 /* tab bar */
 /* floating liquid-glass tab bar */
@@ -214,6 +215,7 @@ nav button[aria-selected=true]{color:#fff1c2;background:linear-gradient(180deg,r
     <div id="trivCtl" hidden>
       <div class="panel act now"><small>On the TV now</small><div id="trivNow" class="nowl"></div>
         <div class="row" style="margin-top:12px"><button class="gb grow" id="tBack">‹ Back</button><button class="gb grow" id="tNext">Next ›</button></div></div>
+      <div class="panel act" id="gotBox" hidden><small id="gotNote"></small><div class="row picks got" id="got"></div></div>
       <div class="act" id="trivGrid"></div>
       <div class="row act" style="margin-top:6px"><button class="gb ghost grow" id="tExit">Back to House Cup</button><button class="gb ghost" id="reseal">Seal</button></div>
     </div>
@@ -269,7 +271,9 @@ try{ tab=localStorage.getItem('housecup-desk-tab')||'points'; }catch(e){} if(!['
 const statusEl=$('status');
 function setStatus(live,text){ statusEl.classList.toggle('live',live); statusEl.textContent=text+(live&&statusEl.dataset.demo?' · demo':''); document.body.classList.toggle('off',!live); }
 let msgT=null; function toast(t){ const m=$('msg'); m.textContent=t; m.classList.add('on'); clearTimeout(msgT); msgT=setTimeout(()=>m.classList.remove('on'),2200); }
-function send(m){ if(conn&&conn.open){ try{ conn.send(m); return true; }catch(e){} } toast('Not connected to the TV yet'); return false; }
+// round two: which houses were marked right on each answer (tap again to take it back)
+const got=new Set(); let lastGot=null;
+function send(m){ if(conn&&conn.open){ try{ conn.send(m); if(m.t==='award') lastGot=null; else if(m.t==='undo'&&lastGot){ got.has(lastGot)?got.delete(lastGot):got.add(lastGot); lastGot=null; } else if(m.t==='reset'){ got.clear(); lastGot=null; } return true; }catch(e){} } toast('Not connected to the TV yet'); return false; }
 
 // ---------- connection to the laptop ----------
 function later(ms){ clearTimeout(retry); retry=setTimeout(connect,ms||3000); }
@@ -308,7 +312,7 @@ $('relink').addEventListener('click',()=>{ relink(); $('linkNote').textContent='
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!(conn&&conn.open)) connect(); });
 
 // ---------- screens ----------
-const long=(x,nq)=>!x?'':x.g==='Practice'?(x.l==='Answers'?'Practice answers':'Practice '+x.l.slice(1)):x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
+const long=(x,nq)=>!x?'':x.g==='Round two'?(x.l==='Start'?'Round two':`Round two · ${x.a?'A':'Q'}${x.l}`):x.g==='Practice'?(x.l==='Answers'?'Practice answers':'Practice '+x.l.slice(1)):x.l==='Snitch'?'Golden Snitch question':x.g==='Questions'?`Question ${x.l} of ${nq}`:x.l==='Swap'?'Swap sheets':'Answer key '+x.l.split(' ')[1];
 const vars=h=>`--c:${h.c};--dk:${h.dk};--acc:${h.light?'#1d160b':h.acc}`;
 const med=(h,cls,attrs)=>`<button class="med ${cls||''}" style="${vars(h)}" ${attrs||''}><svg viewBox="0 0 512 512" aria-hidden="true">${h.emb}</svg></button>`;
 function showTab(t){ tab=t; try{ localStorage.setItem('housecup-desk-tab',t); }catch(e){}
@@ -350,9 +354,11 @@ function render(){
   if(S.trivOpen&&T){ const n=S.trivStep|0, cur=T[n], nq=T.filter(x=>x.g==='Questions'&&x.l!=='Snitch').length;
     $('trivNow').textContent=S.trivOn?long(cur,nq):'House Cup';
     $('trivWhere').textContent=S.trivOn?`step ${n+1} of ${T.length}`:'';
+    const a=S.trivOn&&cur&&cur.a; $('tNext').textContent=S.trivOn&&cur&&cur.g==='Round two'&&/^\d+$/.test(cur.l)&&!a?'Show answer ›':'Next ›';
+    $('gotBox').hidden=!a; if(a){ $('gotNote').textContent=`Who got it? Tap each house for +${cur.pts}`; $('got').innerHTML=H.map(h=>med(h,'',`data-got="${h.k}" aria-label="${esc(h.n)} got it" aria-pressed="${got.has(n+h.k)}"`)).join(''); }
     $('tBack').disabled=n<=0; $('tNext').disabled=n>=T.length-1;
-    $('trivGrid').innerHTML=['Practice','Questions','Marking'].filter(g=>T.some(x=>x.g===g)).map(g=>`<div class="tg">${g}</div><div class="chips">${T.map((x,i)=>x.g!==g?'':
-      `<button class="chip${/^\d+$/.test(x.l)||/^P\d$/.test(x.l)?'':' wide'}" data-step="${i}" aria-current="${S.trivOn&&i===n}">${esc(x.l)}</button>`).join('')}</div>`).join(''); }
+    $('trivGrid').innerHTML=['Round two','Practice','Questions','Marking'].filter(g=>T.some(x=>x.g===g)).map(g=>`<div class="tg">${g}</div><div class="chips">${T.map((x,i)=>x.g!==g||x.a?'':
+      `<button class="chip${/^\d+$/.test(x.l)||/^P\d$/.test(x.l)?'':' wide'}" data-step="${i}" aria-current="${S.trivOn&&i===(cur&&cur.a?n-1:n)}">${esc(x.l)}</button>`).join('')}</div>`).join(''); }
   // TV screens: what's showing is highlighted
   const on=(v,g)=>S.view===v&&(!g||S.game===g), on_=(v,g)=>on(v,g)?'<i>On now</i>':'';
   $('scrMain').innerHTML=`<button data-view="cup" aria-current="${on('cup')}">House Cup${on_('cup')}</button>`+(S.trivOpen?`<button data-view="trivia" aria-current="${on('trivia')}">Trivia questions${on_('trivia')}</button>`:'');
@@ -403,6 +409,8 @@ $('clearSort').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again
 $('reseal').addEventListener('click',()=>send({t:'seal',open:false}));
 $('tBack').addEventListener('click',()=>send({t:'triv',d:-1}));
 $('tNext').addEventListener('click',()=>send({t:'triv',d:1}));
+$('got').addEventListener('click',e=>{ const b=e.target.closest('[data-got]'), x=T&&T[S.trivStep|0]; if(!b||!x||!x.a) return; const k=b.dataset.got, id=(S.trivStep|0)+k, on=got.has(id);
+  if(send({t:'award',k,d:on?-x.pts:x.pts})){ on?got.delete(id):got.add(id); lastGot=id; render(); toast(`${on?'−':'+'}${x.pts} ${H.find(h=>h.k===k).n}`); } });
 $('tExit').addEventListener('click',()=>send({t:'triv',exit:true}));
 $('trivGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) send({t:'triv',to:+b.dataset.step}); });
 $('reset').addEventListener('click',e=>confirmTap(e.currentTarget,'Tap again to reset',()=>send({t:'reset'})));
